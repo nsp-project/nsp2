@@ -201,12 +201,12 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
     [nArgOut,nArgIn]=inout(Z);
     select nArgOut
       case 1 then
-	ok=execstr('[X1,Y1]=meshgrid(x,y);Zv=Z(X1,Y1);',errcatch = %t);
+	ok=execstr('[X1,Y1]=meshgrid(X,Y);Zv=Z(X1,Y1);',errcatch = %t);
 	if ~ok || or(size(Zv) <> [length(Y),length(X)]) then
           // we keep Z as a function plot3d1 will do the loop
           // except if light is on 
           if uselight then
-            Z=feval(x,y,Z);Z=Z';
+            Z=feval(X,Y,Z);Z=Z';
             if options.iskey['colors'] then Zc=C,else Zc=Z;end
             options.colors=light_colors_non_parametric(X,Y,Zc);
             // switch to nsp conventions
