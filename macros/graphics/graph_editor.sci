@@ -25,62 +25,105 @@
 //   [node_values,arc_values] = G.get_values[]  (one column per node or arc)
 //   [node_colors,arc_colors,arc_thickness,node_sizes] = G.get_style[]
 
+// simple placements which do not need graphviz. 'circle': the nodes are
+// put on a circle in the order of their numbers. 'spring': the nodes repel
+// each other and the arcs attract their ends (Fruchterman and Reingold).
+function [x,y]=graph_simple_layout(n,tail,head,engine)
+  // the first node at the top, then clockwise
+  t=%pi/2 - 2*%pi*(0:n-1)/n;
+  x=cos(t);y=sin(t);
+  if engine == 'circle' then return;end
+  // the radius is not constant to break the symmetry of the starting points
+  r=1+0.1*sin(1:n);
+  x=r.*x;y=r.*y;
+  k=2/sqrt(n); // wanted length of an arc
+  niter=200;
+  for iter=1:niter
+    // repulsion between all the nodes: k^2/d
+    dx=x'*ones(1,n)-ones(n,1)*x;
+    dy=y'*ones(1,n)-ones(n,1)*y;
+    q=k^2 ./ max(dx.*dx+dy.*dy,1.e-4);
+    // gravity keeps the unconnected parts together
+    fx=sum(dx.*q,'c')' - 0.5*k*x;
+    fy=sum(dy.*q,'c')' - 0.5*k*y;
+    // attraction along the arcs: d^2/k
+    for a=1:size(tail,'*')
+      i=tail(a);j=head(a);
+      u=x(i)-x(j);v=y(i)-y(j);
+      d=sqrt(u^2+v^2)/k;
+      fx(i)=fx(i)-u*d;fy(i)=fy(i)-v*d;
+      fx(j)=fx(j)+u*d;fy(j)=fy(j)+v*d;
+    end
+    // the moves are limited by a decreasing temperature
+    temp=0.2*(1-(iter-1)/niter);
+    f=max(sqrt(fx.*fx+fy.*fy),1.e-10);
+    s=min(f,temp) ./ f;
+    x=x+s.*fx;y=y+s.*fy;
+  end
+endfunction
+
 // automatic placement of the nodes of G in the rectangle rect
-// [xmin,ymin,xmax,ymax] with graphviz. engine is one of 'dot', 'neato',
-// 'fdp', 'circo', 'twopi' (all but dot need the graphviz neato_layout
-// plugin, package libgvplugin-neato-layout8 on Ubuntu).
+// [xmin,ymin,xmax,ymax]. engine is 'circle' or 'spring' (see above), or a
+// graphviz engine: 'dot', 'neato', 'fdp', 'circo', 'twopi' (all but dot
+// need the graphviz neato_layout plugin, package
+// libgvplugin-neato-layout8 on Ubuntu).
 function graph_layout(G,engine,rect=[0,0,100,100])
   if nargin < 2 then engine='dot';end
   [n,tail,head]=G.get_graph[];
   if n < 2 then return;end
-  A=agraph_create(type='digraph');
-  // sprintf: string() would pad the numbers with blanks
-  A.add_nodes[sprintf('%d',(1:n)')];
-  if size(tail,'*') > 0 then A.add_edges[[sprintf('%d',tail'),sprintf('%d',head')]];end
-  // the arcs are polylines which avoid the nodes
-  A.graphattr[splines='polyline'];
-  A.nodeattr[shape='circle'];
-  fname=getenv('NSP_TMPDIR')+'/graph_layout.plain';
-  if file('exists',fname) then file('delete',fname);end
-  A.layout[engine];
-  ok=execstr('A.render[''plain'',fname]',errcatch=%t);
-  if ~ok then lasterror();end
-  if ~file('exists',fname) then
-    x_message('Graphviz failed with engine '+engine);
-    return;
-  end
-  f=fopen(fname,mode='r');S=f.get_smatrix[];f.close[];
-  // lines: node name x y ...
-  //        edge tail head n x1 y1 ... xn yn ...
-  // (xi,yi): control points of cubic Bezier curves. For a polyline, one
-  // point out of three is a vertex.
-  xn=zeros(1,n);yn=zeros(1,n);count=0;
   m=size(tail,'*');
-  bx=list();by=list();done=zeros(1,m);
+  bx=list();by=list();
   for k=1:m do bx(k)=[];by(k)=[];end
-  for i=1:size(S,'*')
-    if length(S(i)) <= 5 then continue;end
-    select part(S(i),1:5)
-     case 'node ' then
-      [name,u,v]=sscanf(S(i),'node %s %f %f');
-      k=evstr(name);xn(k)=u;yn(k)=v;count=count+1;
-     case 'edge ' then
-      [t,h,np]=sscanf(S(i),'edge %s %s %d');
-      j=find(tail == evstr(t) & head == evstr(h) & done == 0);
-      if isempty(j) then continue;end
-      k=j(1);done(k)=1;
-      // skip the four first words
-      str=S(i);
-      for l=1:4 do p=strindex(str,' ');str=part(str,p(1)+1:length(str));end
-      u=[];v=[];
-      for l=1:np
-        [a,b]=sscanf(str,'%f %f');u($+1)=a;v($+1)=b;
-        for q=1:2 do p=strindex(str,' ');str=part(str,p(1)+1:length(str));end
-      end
-      if np > 4 && tail(k) <> head(k) then bx(k)=matrix(u(4:3:np-3),1,-1);by(k)=matrix(v(4:3:np-3),1,-1);end
+  if or(engine == ['circle','spring']) then
+    [xn,yn]=graph_simple_layout(n,tail,head,engine);
+  else
+    A=agraph_create(type='digraph');
+    // sprintf: string() would pad the numbers with blanks
+    A.add_nodes[sprintf('%d',(1:n)')];
+    if size(tail,'*') > 0 then A.add_edges[[sprintf('%d',tail'),sprintf('%d',head')]];end
+    // the arcs are polylines which avoid the nodes
+    A.graphattr[splines='polyline'];
+    A.nodeattr[shape='circle'];
+    fname=getenv('NSP_TMPDIR')+'/graph_layout.plain';
+    if file('exists',fname) then file('delete',fname);end
+    A.layout[engine];
+    ok=execstr('A.render[''plain'',fname]',errcatch=%t);
+    if ~ok then lasterror();end
+    if ~file('exists',fname) then
+      x_message('Graphviz failed with engine '+engine);
+      return;
     end
+    f=fopen(fname,mode='r');S=f.get_smatrix[];f.close[];
+    // lines: node name x y ...
+    //        edge tail head n x1 y1 ... xn yn ...
+    // (xi,yi): control points of cubic Bezier curves. For a polyline, one
+    // point out of three is a vertex.
+    xn=zeros(1,n);yn=zeros(1,n);count=0;
+    done=zeros(1,m);
+    for i=1:size(S,'*')
+      if length(S(i)) <= 5 then continue;end
+      select part(S(i),1:5)
+       case 'node ' then
+        [name,u,v]=sscanf(S(i),'node %s %f %f');
+        k=evstr(name);xn(k)=u;yn(k)=v;count=count+1;
+       case 'edge ' then
+        [t,h,np]=sscanf(S(i),'edge %s %s %d');
+        j=find(tail == evstr(t) & head == evstr(h) & done == 0);
+        if isempty(j) then continue;end
+        k=j(1);done(k)=1;
+        // skip the four first words
+        str=S(i);
+        for l=1:4 do p=strindex(str,' ');str=part(str,p(1)+1:length(str));end
+        u=[];v=[];
+        for l=1:np
+          [a,b]=sscanf(str,'%f %f');u($+1)=a;v($+1)=b;
+          for q=1:2 do p=strindex(str,' ');str=part(str,p(1)+1:length(str));end
+        end
+        if np > 4 && tail(k) <> head(k) then bx(k)=matrix(u(4:3:np-3),1,-1);by(k)=matrix(v(4:3:np-3),1,-1);end
+      end
+    end
+    if count <> n then x_message('Graphviz failed with engine '+engine);return;end
   end
-  if count <> n then x_message('Graphviz failed with engine '+engine);return;end
   // fit nodes and bends in the drawing frame, keeping the aspect ratio
   r=rect;
   w=[r(3)-r(1),r(4)-r(2)];
@@ -367,8 +410,10 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       name=values(i);
       group.add_action_entries[[name,"",""]];
       action=group.lookup_action[name];
-      // DOT files are written by nsp, all the rest needs graphviz
-      action.set_enabled[name == 'dot' && kind == 19 || exists('agread','function')];
+      // DOT files and the simple layouts are made by nsp, all the rest
+      // needs graphviz
+      builtin=or(name == ['circle','spring']) || name == 'dot' && kind == 19;
+      action.set_enabled[builtin || exists('agread','function')];
       action.connect["activate",menu_action,list(kind,0,0,win,name)];
       menu.append_item[g_menu_item_new(labels(i),'bm.'+name)];
     end
@@ -397,9 +442,8 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
         bar.pack_start[button,expand=%f,fill=%f,padding=0];
       end
     end
-    engines=['dot','neato','fdp','circo','twopi'];
+    engines=['circle','spring','dot','neato','fdp','circo','twopi'];
     layout=graph_menu_button(win,'Layout',engines,14,engines);
-    layout.set_sensitive[exists('agread','function')];
     buttons=list(graph_menu_button(win,'Export',['PDF','SVG','PNG','EPS','DOT'],19,
                                    ['pdf','svg','png','eps','dot']),
                  layout);

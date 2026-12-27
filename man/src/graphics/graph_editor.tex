@@ -23,7 +23,7 @@
     \vname{dim}, \vname{popup_dim}: \verb![width,height]! in pixels of the drawing
     and of its visible part when the window is opened.
     \vname{engine}: a Graphviz layout engine, \verb!'dot'!, \verb!'neato'!,
-    \verb!'fdp'!, \verb!'circo'! or \verb!'twopi'!.
+    \verb!'fdp'!, \verb!'circo'!, \verb!'twopi'!, \verb!'circle'! or \verb!'spring'!.
     \vname{rect}: \verb![xmin,ymin,xmax,ymax]!, rectangle which must contain the nodes.
     \vname{fname}: a file name.
   \end{varlist}
@@ -45,8 +45,9 @@
   The menu of \emph{Export} gives
   the format: a drawing made by Graphviz (PDF, SVG, PNG, EPS) or a DOT file.
   The suffix is added to the file name when it is missing.
-  The menu of \emph{Layout} gives the Graphviz engine used to place the
-  nodes. When nsp is built without Graphviz, the buttons and menu entries which
+  The menu of \emph{Layout} places the nodes: \verb!circle! and
+  \verb!spring! are computed by nsp, the other entries are Graphviz engines.
+  When nsp is built without Graphviz, the buttons and menu entries which
   need it are greyed out.
 
   \paragraph{Mouse and keyboard}
@@ -91,6 +92,9 @@
   Graphs can be saved with \verb!save! and read with \verb!load!.
 
   \paragraph{Layout}
+  With the engine \verb!'circle'! or \verb!'spring'!, \verb!graph_layout!
+  does not need Graphviz: the nodes are put on a circle, or placed as if the
+  arcs were springs, and the arcs are straight lines. With the other engines
   \verb!graph_layout! moves the nodes of \verb!G! to the positions computed
   by Graphviz, and draws the arcs as polylines which try to avoid the nodes.
   Intermediate points set by hand are lost, except those of loops. All
