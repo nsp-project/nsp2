@@ -121,7 +121,7 @@ void weakbasis(double *A,int n,int p, double **B, int *q, double precision)
       exit(1);
     }
   /* begin first pass */
-  printf("entering weakbasis\n");
+  /* printf("entering weakbasis\n"); */
   for (i=0;i<n; i++)
     {
       C[i]=A[i];
@@ -146,7 +146,7 @@ void weakbasis(double *A,int n,int p, double **B, int *q, double precision)
 	}
       J=J+n;
     }
-  printf("end of first pass in weakbasis: n generators<= %d\n",Q);
+  /* printf("end of first pass in weakbasis: n generators<= %d\n",Q); */
   /* end of first pass */
   /* we know that the number of generators is at most Q */
   /* and that the last generator is not a combination  */
@@ -205,7 +205,7 @@ void weakbasis(double *A,int n,int p, double **B, int *q, double precision)
 	    }
 	}
     }
-  printf("end of second pass in weakbasis: n generators =%d\n",S+1);
+  /* printf("end of second pass in weakbasis: n generators =%d\n",S+1); */
   /* it remains to generate the output */
   *B=(double *)calloc((size_t) n*(S+1), sizeof(double));
   if (*B==NULL)
@@ -245,7 +245,7 @@ void weakbasis2(double *A,int n,int p, double **B, int *q, double precision)
       printf("error in weakbasis... cannot allocate memory\n");
       exit(1);
     }
-  printf("entering weakbasis2\n");
+  /* printf("entering weakbasis2\n"); */
   for (i=0;i<n; i++)
     {
       C[i]=A[i];
@@ -715,7 +715,7 @@ int maxp_solve2(double *A, int n, int p, double *B, double **SOLUTIONS, double p
 { int q,qnew,i;
  double *a,*b,*UU,*U;
  double **V,**Z;
- printf("ENTERING solve2\n");
+ /* printf("ENTERING solve2\n"); */
  if ((n<=0) || (p<=0))
    return(0);
  U=(double *)calloc(p*p,sizeof(double));
@@ -731,27 +731,27 @@ int maxp_solve2(double *A, int n, int p, double *B, double **SOLUTIONS, double p
      product_line(i,A,n,p,U,q,a);
      product_line(i,B,n,p,U,q,b);
      Z=(double **)calloc(1, sizeof(double*));
-     printf("ENTERING rowbasis\n");
+     /* printf("ENTERING rowbasis\n"); */
      qnew=rowbasis2(a,q,b,Z,precision);
-     printf("DONE\n");
+     /* printf("DONE\n"); */
      if (qnew==0)
        {
-	 printf("Exit of solve 2: empty set of solutions\n");
+	 /* printf("Exit of solve 2: empty set of solutions\n"); */
 	 return(0);
        }
      UU=(double *)calloc(p*qnew,sizeof(double));
      product(U,p,q,*Z,qnew,UU);
      V=(double **)calloc(1, sizeof(double*));
-     printf("step %d before number of generators =%d\n",i,qnew);
+     /* printf("step %d before number of generators =%d\n",i,qnew); */
      weakbasis2(UU,p,qnew,&U,&q,precision);/* weakbasis2 false*/
-     printf("step %d number of generators =%d\n",i,q);
+     /* printf("step %d number of generators =%d\n",i,q); */
      free(V);
      free(UU);
      free(Z);
      free(b);
      free(a);
    }
- printf("Exit of solve 2: %d solutions found\n",q);
+ /* printf("Exit of solve 2: %d solutions found\n",q); */
  /*print_matrix(U,p,q);*/
  *SOLUTIONS=U;
  return(q);
@@ -774,7 +774,7 @@ int maxp_solve3(double *A, int n, int p, double *B, double **SOLUTIONS, double p
 { int q,qnew,i;
  double *a,*b,*U;
  double **Z;
- printf("ENTERING solve3\n");
+ /* printf("ENTERING solve3\n"); */
  if ((n<=0) || (p<=0))
    return(0);
  U=(double *)calloc(p*p,sizeof(double));
@@ -792,10 +792,10 @@ int maxp_solve3(double *A, int n, int p, double *B, double **SOLUTIONS, double p
      Z=(double **)calloc(1, sizeof(double*));
      /*    printf("ENTERING rowbasis\n");*/
      qnew=rowbasis3(a,q,b,p,U,Z,precision);
-     printf("DONE\n");
+     /* printf("DONE\n"); */
      if (qnew==0)
        {
-	 printf("Exit of solve 3: empty set of solutions\n");
+	 /* printf("Exit of solve 3: empty set of solutions\n"); */
 	 return(0);
        }
      /*    printf("step %d before number of generators =%d\n",i,qnew);*/
@@ -806,7 +806,7 @@ int maxp_solve3(double *A, int n, int p, double *B, double **SOLUTIONS, double p
      free(b);
      free(a);
    }
- printf("Exit of solve 3: %d solutions found\n",q);
+ /* printf("Exit of solve 3: %d solutions found\n",q); */
  /*print_matrix(U,p,q);*/
  *SOLUTIONS=U;
  return(q);
