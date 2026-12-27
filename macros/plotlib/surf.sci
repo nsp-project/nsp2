@@ -156,10 +156,14 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
   select length(argList)
     case 1 then
      // surf(Z)
-     Z=argList(1);sZ=size(Z);X=1:s(1);Y=1:s(2);
+     Z=argList(1);X=1:size(Z,2);Y=1:size(Z,1);
     case 2 then
-     // surf(Z,C)
-     Z=argList(1);sZ=size(Z);X=1:s(1);Y=1:s(2);C=argList(2);
+     // surf(Z,C): use matrices for X and Y to get C scaled on the colormap
+     Z=argList(1);[X,Y]=meshgrid(1:size(Z,2),1:size(Z,1));C=argList(2);
+     if type(C,'short')<>'m' || or(size(C)<>size(Z)) then
+       error("Error: C should be a matrix of the same size as Z\n");return;
+     end
+     options.colors=C;
     case 3 then
      // surf(X,Y,Z) 
      X=argList(1);Y=argList(2);Z=argList(3);
