@@ -40,6 +40,7 @@
   are displayed.
 
   \paragraph{Buttons}
+  The buttons are icons, their names are shown by their tooltips.
   Above the drawing, \emph{Save} and \emph{Load} write and read the graph
   with \verb!save! and \verb!load!, in files with the suffix \verb!.ngraph!. \emph{Import DOT} reads a DOT file.
   The menu of \emph{Export} gives
@@ -49,6 +50,11 @@
   \verb!spring! are computed by nsp, the other entries are Graphviz engines.
   When nsp is built without Graphviz, the buttons and menu entries which
   need it are greyed out.
+
+  The buttons \emph{Zoom in} and \emph{Zoom out} enlarge and shrink the drawing by a
+  factor 1.25; the visible part keeps its size, and the drawing does not
+  become smaller than it. \emph{Center} shows the graph in the middle of
+  the visible part, without moving the nodes.
 
   \paragraph{Mouse and keyboard}
   \begin{itemize}

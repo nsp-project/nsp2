@@ -5,7 +5,8 @@
 //                    (see graph_demo.sce)
 // graph_editor(G,edit=%f)  only show G, returns immediately
 //
-// buttons Save, Load, Import DOT, Export, Layout: above the drawing
+// buttons Save, Load, Import DOT, Export, Layout, +, -, Center: above the
+// drawing
 // left button : select and move a node, an arc or an arc control point
 // right button: menu
 // new arc     : click the tail node, then left clicks for the intermediate
@@ -401,7 +402,17 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     graph_run(graph_menu_process,list(list(args(1),0,0,args(2))));
   endfunction
 
-  function button=graph_menu_button(win,title,labels,kind,values)
+  // the buttons show an icon of the gtk theme and a tooltip
+  function graph_set_icon(button,icon,tip)
+    if gtk_get_major_version() >= 4 then
+      button.set_icon_name[icon];
+    else
+      button.set_image[gtk_image_new_from_icon_name(icon,GTK.ICON_SIZE_BUTTON)];
+    end
+    button.set_tooltip_text[tip];
+  endfunction
+
+  function button=graph_menu_button(win,icon,tip,labels,kind,values)
     // a button with a menu, its entry i calls graph_menu_process with
     // list(kind,0,0,win,values(i))
     menu=g_menu_new();
@@ -418,7 +429,9 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       menu.append_item[g_menu_item_new(labels(i),'bm.'+name)];
     end
     button=gtk_menu_button_new();
-    button.set_label[title];
+    graph_set_icon(button,icon,tip);
+    // the arrow shows that there is a menu
+    if gtk_get_major_version() >= 4 then button.set_always_show_arrow[%t];end
     button.set_menu_model[menu];
     button.insert_action_group["bm",group];
   endfunction
@@ -428,10 +441,12 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     // the menubar: the buttons are added below the menubar
     menubox=nsp_graphic_widget(win).get_child[].get_children[](1);
     bar=gtk_box_new(GTK.ORIENTATION_HORIZONTAL,spacing=4);
-    labels=['Save','Load','Import DOT'];
+    tips=['Save','Load','Import DOT'];
+    icons=['document-save','document-open','insert-object']+'-symbolic';
     kinds=[8,9,16];
-    for i=1:size(labels,'*')
-      button=gtk_button_new(label=labels(i));
+    for i=1:size(tips,'*')
+      button=gtk_button_new();
+      graph_set_icon(button,icons(i),tips(i));
       button.set_focus_on_click[%f];
       // reading a DOT file needs graphviz
       if kinds(i) == 16 then button.set_sensitive[exists('agread','function')];end
@@ -443,8 +458,10 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       end
     end
     engines=['circle','spring','dot','neato','fdp','circo','twopi'];
-    layout=graph_menu_button(win,'Layout',engines,14,engines);
-    buttons=list(graph_menu_button(win,'Export',['PDF','SVG','PNG','EPS','DOT'],19,
+    layout=graph_menu_button(win,'view-grid-symbolic','Layout',
+                             engines,14,engines);
+    buttons=list(graph_menu_button(win,'document-send-symbolic','Export',
+                                   ['PDF','SVG','PNG','EPS','DOT'],19,
                                    ['pdf','svg','png','eps','dot']),
                  layout);
     for i=1:length(buttons)
@@ -452,6 +469,21 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
         bar.append[buttons(i)];
       else
         bar.pack_start[buttons(i),expand=%f,fill=%f,padding=0];
+      end
+    end
+    // + and -: size of the drawing, Center
+    tips=['Zoom in','Zoom out','Center'];
+    icons=['zoom-in','zoom-out','zoom-fit-best']+'-symbolic';
+    kinds=[20,21,22];
+    for i=1:size(tips,'*')
+      button=gtk_button_new();
+      graph_set_icon(button,icons(i),tips(i));
+      button.set_focus_on_click[%f];
+      button.connect["clicked",graph_button,list(kinds(i),win)];
+      if gtk_get_major_version() >= 4 then
+        bar.append[button];
+      else
+        bar.pack_start[button,expand=%f,fill=%f,padding=0];
       end
     end
     if gtk_get_major_version() >= 4 then
@@ -562,6 +594,16 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       A=get_figure(win).children(1);
       graph_layout(G,args(5),rect=A.frect);
       get_figure(win).invalidate[];
+     case {20,21} then
+      // the drawing is enlarged or shrunk, the visible part does not change
+      if args(1) == 20 then f=1.25;else f=1/1.25;end
+      d=round(f*xget('wdim'));
+      p=xget('wpdim');
+      // a drawing smaller than the visible part would deform the window
+      if d(1) >= p(1) && d(2) >= p(2) && max(d) <= 8000 then
+        xset('wdim',d(1),d(2));
+      end
+     case 22 then graph_center(win,G);
      case 15 then xdel(win);
      case 16 then
       fname=xgetfile(open=%t,masks=['DOT files';'*.dot']);
@@ -612,7 +654,34 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     if n == 0 then return;end
     xset('window',win);
     xsetech(frect=[min(0,min(x)-5),min(0,min(y)-5),max(100,max(x)+5),max(100,max(y)+5)],...
-            fixed=%t,axesflag=2,clip=%f);
+            fixed=%t,iso=%t,axesflag=2,clip=%f);
+    get_figure(win).invalidate[];
+  endfunction
+
+  // the graph is shown in the middle of the visible part. The nodes are not
+  // moved and the scale is kept, unless the graph does not fit in the drawing
+  function graph_center(win,G)
+    [n,tail,head,x,y]=G.get_graph[];
+    if n == 0 then return;end
+    for k=1:size(tail,'*')
+      [bx,by]=G.get_bends[k];
+      x=[x,bx];y=[y,by];
+    end
+    xset('window',win);
+    r=get_figure(win).children(1).frect;
+    cx=(min(x)+max(x))/2;cy=(min(y)+max(y))/2;
+    w=max(r(3)-r(1),max(x)-min(x)+10);
+    h=max(r(4)-r(2),max(y)-min(y)+10);
+    xsetech(frect=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],fixed=%t,iso=%t,axesflag=2,clip=%f);
+    // scrollbars in the middle of the drawing
+    L=nsp_graphic_widget(win).get_child[].get_children[];
+    for i=1:length(L)
+      if is(L(i),%types.GtkScrolledWindow) then
+        for adj=list(L(i).get_hadjustment[],L(i).get_vadjustment[])
+          adj.set_value[(adj.get_upper[]-adj.get_page_size[])/2];
+        end
+      end
+    end
     get_figure(win).invalidate[];
   endfunction
 
@@ -690,7 +759,8 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
   if n > 0 then
     frect=[min(0,min(x)-5),min(0,min(y)-5),max(100,max(x)+5),max(100,max(y)+5)];
   end
-  xsetech(frect=frect,fixed=%t,axesflag=2,clip=%f);
+  // iso: the nodes remain round when the window is not square
+  xsetech(frect=frect,fixed=%t,iso=%t,axesflag=2,clip=%f);
   F=get_current_figure();
   A=F.children(1);
   A.clip=%t;
