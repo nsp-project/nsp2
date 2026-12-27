@@ -17,6 +17,25 @@
 // Copyright (C) 2016-2022 - Stephane Mottelet, Jean-Philippe Chancelier
 
 function y=axis(varargin,varargopt)
+  function axis_style(style)
+    // apply style to the current 2d axes or 3d objects
+    fig();
+    A=get_current_axes_or_objs3d(create = %f);
+    if type(A,'short')=='none' then A=get_current_axes();end
+    threed=type(A,'short')=='objs3d';
+    select style
+      case 'equal' then
+       if threed then
+         if A.fixed then A.scale_flag=3;else A.scale_flag=4;end
+       else
+         A.iso=%t;
+       end
+      case 'off' then if threed then A.with_box=%f;else A.axes=0;end
+      case 'on' then if threed then A.with_box=%t;else A.axes=1;end
+    end
+    A.invalidate[];
+  endfunction
+
   y=[];
   while length(varargin) >= 1 do
     if length(varargin) >= 1 then
@@ -32,6 +51,7 @@ function y=axis(varargin,varargopt)
         select varargin(1)
           case 'manual' then xsetech(fixed = %t);
           case 'auto' then xsetech(fixed = %f);
+          case {'equal','off','on'} then axis_style(varargin(1));
         end
       else
         error("axis: argument have wrong type (%s)\n");
