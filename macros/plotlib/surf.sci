@@ -129,7 +129,8 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
 
   if ~ok then error(msg);return;end
 
-  options=hash(mesh_only = mesh_only);
+  // back_color=-1: as in matlab, both sides of a face get the same colors
+  options=hash(mesh_only = mesh_only,back_color = -1);
   if H.iskey['axesflag'] && H.axesflag==0 then options.box_style="none";end
   if H.iskey['rect'] && length(H.rect)==6 then options.ebox=H.rect;end
   // if no special colormap we set a jetcolormap
