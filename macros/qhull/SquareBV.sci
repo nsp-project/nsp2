@@ -551,11 +551,6 @@ function [CellArea,V,C]=SquareBV(x,y,toggleplot=%f,rect=[0,1,0,1])
     end
     // =================================================================
   end
-  TotalArea = sum(CellArea);
-  Err = TotalArea - abs((RightEdge - LeftEdge)*(TopEdge-BtmEdge));
-  fprintf('Total Area = %.3e\n',TotalArea);
-  fprintf('Mean absolute Error = %.3e\n',mean(abs(Err)))
-  fprintf('Largest absolute Error = %.3e\n',max(abs(Err)))
   clearglobal x_VoronoiGlobal y_VoronoiGlobal
   clear LeftEdge RightEdge BtmEdge TopEdge
 endfunction 
