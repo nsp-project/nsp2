@@ -2,7 +2,7 @@
 
 You must update your git clone with 
 
-git remote set-url origin git@github.com:nsp-project/nsp2.git
+     git remote set-url origin git@github.com:nsp-project/nsp2.git
 
 # Nsp is a Scientific Software Package. 
 
