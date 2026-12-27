@@ -81,7 +81,7 @@ function pcolor(varargin,varargopt)
           end
 	end
       elseif length(X)==size(Z,1) && length(Y)==size(Z,2) then
-	[X,Y]=meshgrid(X,Y);
+	[X,Y]=ndgrid(X(:),Y(:));
 	pcolor(X,Y,Z,varargopt(:));
       else
 	error("pcolor: X, Y and Z should share the same size or size(Z)=[length(X),length(Y)];");

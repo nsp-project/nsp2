@@ -29,7 +29,7 @@ function zp=interp2(xyp,x,y,z,sedge)
     x=linspace(0,10,10);y=x;z=x'*y;
     n=20,
     xp=linspace(0,10,n);yp=xp;
-    [xp1,yp1]=meshgrid(xp,yp);
+    [xp1,yp1]=ndgrid(xp,yp);
     zp=interp2([xp1(:),yp1(:)],x,y,z);
     zp=matrix(zp,n,-1);
     plot3d1(xp,xp,zp,colormap=jetcolormap(64));
