@@ -10,6 +10,8 @@
 // new arc     : click the tail node, then left clicks for the intermediate
 //               points, and right click on the head node
 // Delete key  : delete the selected node (with its arcs) or arc
+// n key       : new node at the pointer position
+// a key       : new arc, its tail is the node under the pointer if any
 //
 // G being a graph:
 //   graph_layout(G,engine)  automatic placement with graphviz
@@ -386,8 +388,25 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     popup_menu(items,win,x,y);
   endfunction
 
+  // the mouse events, the menu and the keys all go through graph_run: they
+  // are ignored while one of them is processed. In particular the keys must
+  // not modify the graph during the interactive construction of an arc.
+  function graph_run(fn,args)
+    persistent(busy=%f);
+    if busy then return;end
+    busy=%t;
+    // busy must be reset even if an error occurs
+    ok=execstr('fn(args(:))',errcatch=%t);
+    busy=%f;
+    if ~ok then printf('%s\n',catenate(lasterror(),sep='\n'));end
+  endfunction
+
   // an entry of the popup menu is activated: args=list(kind,x,y,win)
   function menu_action(action,parameter,args)
+    graph_run(graph_menu_process,list(args));
+  endfunction
+
+  function graph_menu_process(args)
     x=args(2);y=args(3);win=args(4);
     G=graph_of(win);
     xset('window',win);
@@ -490,20 +509,17 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
   endfunction
 
   function graph_eventhandler(win,x,y,ibut,imask)
-    // events received while a previous one is processed are ignored
-    persistent(busy=%f);
     // the close event is received when the window does not exist anymore
-    if ibut == -1000 || busy then return;end
-    busy=%t;
-    // busy must be reset even if an error occurs
-    ok=execstr('graph_process_event(win,x,y,ibut,imask)',errcatch=%t);
-    busy=%f;
-    if ~ok then printf('%s\n',catenate(lasterror(),sep='\n'));end
+    if ibut == -1000 then return;end
+    graph_run(graph_process_event,list(win,x,y,ibut,imask));
   endfunction
 
   function graph_process_event(win,x,y,ibut,imask)
     G=graph_of(win);
     if ibut==-1 then
+      // used by the keys, which are given without the pointer position
+      w=nsp_graphic_widget(win);
+      w.set_data[mouse=[x,y]];
       xinfo('Mouse position is ('+string(x)+','+string(y)+')');
     elseif ibut==0 then
       G.select_and_move[[x,y]];
@@ -512,22 +528,42 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     end
   endfunction
 
-  // the event handler does not receive the Delete and BackSpace keys: they
-  // are obtained from the gtk window
-  function graph_key(win,keyval)
+  // the event handler does not receive the keys: they are obtained from the
+  // gtk window
+  function graph_key(win,keyval,state)
+    // keys used with Control (4) or Alt (8) are not for the editor
+    if iand(state,12) <> 0 then return;end
+    // Delete, BackSpace, n and a
+    if or(keyval == [65535,65288,110,97]) then
+      graph_run(graph_key_process,list(win,keyval));
+    end
+  endfunction
+
+  function graph_key_process(win,keyval)
+    G=graph_of(win);
+    xset('window',win);
     if keyval == 65535 || keyval == 65288 then
-      G=graph_of(win);
       G.delete_hilited[];
+      return;
+    end
+    // position of the pointer, empty if the mouse did not move yet
+    w=nsp_graphic_widget(win);
+    pos=w.get_data['mouse'];
+    if isempty(pos) then return;end
+    if keyval == 110 then
+      G.new_node[pos];
+    else
+      G.new_arc[pos];
     end
   endfunction
 
   function y=graph_key_gtk4(controller,keyval,keycode,state,args)
-    graph_key(args(1),keyval);
+    graph_key(args(1),keyval,state);
     y=%f;
   endfunction
 
   function y=graph_key_gtk3(w,event,args)
-    graph_key(args(1),event.keyval);
+    graph_key(args(1),event.keyval,event.state);
     y=%f;
   endfunction
 
@@ -557,6 +593,7 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
   seteventhandler('graph_eventhandler');
   // wait until the window is closed
   w=nsp_graphic_widget(win);
+  w.set_data[mouse=[]];
   w.connect["unrealize",graph_quit];
   if gtk_get_major_version() >= 4 then
     key=gtk_event_controller_key_new();
