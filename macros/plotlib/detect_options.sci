@@ -283,7 +283,8 @@ function [ok,str,arglist,H]=detect_options(typeOfPlot,arglist,Hin)
         ez=zeros(1,co);
         al=zeros(1,co);
         for k=1:co do
-          el(k)=acos(p(3,k)/norm(p(:,k)))/%pi*180;
+          // acos gives the angle from the z axis: el is its complement
+          el(k)=90-acos(p(3,k)/norm(p(:,k)))/%pi*180;
           az(k)=atan(p(2,k),p(1,k))/%pi*180;
         end
       else
