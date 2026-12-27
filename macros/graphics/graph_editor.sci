@@ -458,7 +458,7 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
         if ~ok then x_message(['Cannot write '+fname;lasterror()]);end
       end
      case 9 then
-      fname=xgetfile();
+      fname=xgetfile(open=%t);
       if fname <> "" then
         ok=execstr('load(fname)',errcatch=%t);
         if ~ok then lasterror();end
@@ -494,7 +494,7 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
         graph_layout(G,engines(c),rect=A.frect);end
      case 15 then xdel(win);
      case 16 then
-      fname=xgetfile();
+      fname=xgetfile(open=%t);
       if fname <> "" then
         ok=execstr('H=graph_import_dot(fname)',errcatch=%t);
         if ok then
