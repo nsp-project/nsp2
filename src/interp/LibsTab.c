@@ -42,7 +42,8 @@
 
 NspObject *nsp_find_macro_or_func(const char *str,int *type);
 int nsp_delete_macros(const char *dirname);
-static void nsp_remove_macro_or_func(const char *name,int type);
+static void nsp_remove_function(const char *name);
+static void nsp_remove_macro(const char *name,int dir);
 static int nsp_hash_enter_multiple(NspHash *H, NspObject *Obj);
 
 static NspObject * nsp_find_macro_or_func_unlocked(const char *str,int *type);
@@ -281,7 +282,7 @@ static int nsp_delete_macros_unlocked(const char *dirname)
 	      char name[NAME_MAXL];
 	      strcpy(name,fname);
 	      name[strlen(fname)-4]='\0';
-	      nsp_remove_macro_or_func(name,0);
+	      nsp_remove_macro(name,flag);
 	    }
 	}
     }
@@ -392,7 +393,7 @@ static GRecMutex nsp_functions_table_mutex;
 void nsp_delete_function(const char *str)
 {
   g_rec_mutex_lock(&nsp_functions_table_mutex);
-  nsp_remove_macro_or_func(str,1);
+  nsp_remove_function(str);
   g_rec_mutex_unlock(&nsp_functions_table_mutex);
 }
 
@@ -728,49 +729,55 @@ static int nsp_hash_enter_multiple(NspHash *H, NspObject *Obj)
 }
 
 
-/**
- * nsp_remove_macro_or_func:
- * @name: 
- * @type: 
- * 
- * 
- **/
+/* removes function @name if it is the current definition
+ */
 
-static void nsp_remove_macro_or_func(const char *name,int type)
+static void nsp_remove_function(const char *name)
 {
   NspObject *O1;
   if ( nsp_hash_find(nsp_functions_table,name,&O1) == FAIL)
     return;
   if ( IsFunction(O1)) 
     {
-      /* function */
-      if ( type == 1 ) 
+      nsp_hash_remove(nsp_functions_table,name);
+    }
+  else if ( IsList(O1) )
+    {
+      NspObject *Ob = nsp_list_get_element((NspList *) O1,1);
+      if ( Ob != NULLOBJ && IsFunction(Ob) ) 
+	nsp_list_remove_first((NspList *) O1);
+      if ( nsp_list_length((NspList *) O1) == 0 )
 	nsp_hash_remove(nsp_functions_table,name);
     }
-  else if (IsNspPList(O1))
+}
+
+/* removes the definitions of macro @name which come from
+ * directory number @dir. Definitions from other directories 
+ * are kept.
+ */
+
+static void nsp_remove_macro(const char *name,int dir)
+{
+  NspObject *O1;
+  if ( nsp_hash_find(nsp_functions_table,name,&O1) == FAIL)
+    return;
+  if ( IsNspPList(O1))
     {
-      /* macro */
-      if ( type == 0) 
+      if ( ((NspPList *) O1)->dir == dir ) 
 	nsp_hash_remove(nsp_functions_table,name);
     }
   else if ( IsList(O1) )
     {
-      NspObject *Ob;
-      Ob = nsp_list_get_element((NspList *) O1,1);
-      if ( IsFunction(Ob) ) 
+      int i;
+      /* backward walk since elements are removed */
+      for ( i = nsp_list_length((NspList *) O1) ; i >= 1 ; i--)
 	{
-	  if ( type == 1) 
-	    nsp_list_remove_first((NspList *) O1);
-	}
-      else
-	{
-	  if ( type == 0 )
-	    nsp_list_remove_first((NspList *) O1);
+	  NspObject *Ob = nsp_list_get_element((NspList *) O1,i);
+	  if ( Ob != NULLOBJ && IsNspPList(Ob) && ((NspPList *) Ob)->dir == dir ) 
+	    nsp_list_delete_elt((NspList *) O1,i);
 	}
       if ( nsp_list_length((NspList *) O1) == 0 )
-	{
-	  nsp_hash_remove(nsp_functions_table,name);
-	}
+	nsp_hash_remove(nsp_functions_table,name);
     }
 }
 
