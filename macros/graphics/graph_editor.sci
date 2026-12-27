@@ -18,6 +18,7 @@
 // G being a graph:
 //   graph_layout(G,engine)  automatic placement with graphviz
 //   graph_export_dot(G,fname), G=graph_import_dot(fname)
+//   graph_export_tikz(G,'file.tex')  tikzpicture for LaTeX
 //   graph_render(G,'file.pdf')  drawing made by graphviz
 //   G.set_positions[x,y]
 //   G.set_bends[k,x,y], [x,y]=G.get_bends[k]  intermediate points of arc k
@@ -241,6 +242,62 @@ function graph_export_dot(G,fname)
   f=fopen(fname,mode='w');f.put_smatrix[S];f.close[];
 endfunction
 
+// writes G in fname as a tikzpicture, to be included with \input in a
+// LaTeX document which uses the package tikz. unit: size in cm of a unit
+// of G. Graphviz is not needed.
+function graph_export_tikz(G,fname,unit=0.1)
+  // \\ is a backslash; strings which contain one are not given in a
+  // sprintf format
+  [n,tail,head,x,y]=G.get_graph[];
+  [nv,av]=G.get_values[];
+  [nc,ac,at,ns]=G.get_style[];
+  S=['% written by nsp graph_export_tikz';
+     '\\begin{tikzpicture}[>=latex,';
+     '  graph node/.style={circle,inner sep=0pt,font=\\footnotesize},';
+     '  graph label/.style={font=\\scriptsize}]'];
+  for i=1:n
+    color=graph_color_name(nc(i));
+    // white numbers on dark colors, as in the editor
+    if or(nc(i) == [1,2,5,6]) then text='white';else text='black';end
+    str='  \\node[graph node,draw='+color+',fill='+color+',text='+text;
+    str=str+sprintf(',minimum size=%.3fcm',5*ns(i)*unit);
+    if size(nv,1) > 0 then
+      v=nv(:,i);v=v(~isnan(v));
+      if ~isempty(v) then // the values are written above the node
+        str=str+',label={[graph label]above:{'+catenate(sprintf('%.10g',v),sep=',')+'}}';
+      end
+    end
+    S($+1,1)=str+sprintf('] (n%d) at (%.3f,%.3f) {%d};',i,unit*x(i),unit*y(i),i);
+  end
+  for k=1:size(tail,'*')
+    [bx,by]=G.get_bends[k];
+    px=unit*bx;py=unit*by;
+    // the path: tail node, intermediate points, head node
+    points=sprintf('(n%d)',tail(k));
+    for i=1:size(px,'*') do points($+1,1)=sprintf('(%.3f,%.3f)',px(i),py(i));end
+    points($+1,1)=sprintf('(n%d)',head(k));
+    label='';
+    if size(av,1) > 0 then
+      v=av(:,k);v=v(~isnan(v));
+      if ~isempty(v) then
+        label='node[auto,graph label] {'+catenate(sprintf('%.10g',v),sep=',')+'} ';
+      end
+    end
+    m=size(points,'*');
+    // the values are written beside the middle segment
+    j=max(1,floor(m/2));
+    str='  \\draw[->,draw='+graph_color_name(ac(k))+sprintf(',line width=%.1fpt] ',0.4*at(k))+points(1);
+    for i=2:m
+      str=str+' -- ';
+      if i == j+1 then str=str+label;end
+      str=str+points(i);
+    end
+    S($+1,1)=str+';';
+  end
+  S($+1,1)='\\end{tikzpicture}';
+  f=fopen(fname,mode='w');f.put_smatrix[S];f.close[];
+endfunction
+
 // reads a graph from the DOT file fname. Arcs are directed, the names of
 // the nodes are lost and so are the labels which are not numbers. A
 // layout is computed when the file does not give the node positions.
@@ -421,9 +478,9 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       name=values(i);
       group.add_action_entries[[name,"",""]];
       action=group.lookup_action[name];
-      // DOT files and the simple layouts are made by nsp, all the rest
-      // needs graphviz
-      builtin=or(name == ['circle','spring']) || name == 'dot' && kind == 19;
+      // DOT and TikZ files and the simple layouts are made by nsp, all the
+      // rest needs graphviz
+      builtin=or(name == ['circle','spring']) || or(name == ['dot','tex']) && kind == 19;
       action.set_enabled[builtin || exists('agread','function')];
       action.connect["activate",menu_action,list(kind,0,0,win,name)];
       menu.append_item[g_menu_item_new(labels(i),'bm.'+name)];
@@ -461,8 +518,8 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     layout=graph_menu_button(win,'view-grid-symbolic','Layout',
                              engines,14,engines);
     buttons=list(graph_menu_button(win,'document-send-symbolic','Export',
-                                   ['PDF','SVG','PNG','EPS','DOT'],19,
-                                   ['pdf','svg','png','eps','dot']),
+                                   ['PDF','SVG','PNG','EPS','TikZ','DOT'],19,
+                                   ['pdf','svg','png','eps','tex','dot']),
                  layout);
     for i=1:length(buttons)
       if gtk_get_major_version() >= 4 then
@@ -622,6 +679,8 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
         if words($) <> args(5) then fname=fname+'.'+args(5);end
         if args(5) == 'dot' then
           ok=execstr('graph_export_dot(G,fname)',errcatch=%t);
+        elseif args(5) == 'tex' then
+          ok=execstr('graph_export_tikz(G,fname)',errcatch=%t);
         else
           ok=execstr('graph_render(G,fname)',errcatch=%t);
         end

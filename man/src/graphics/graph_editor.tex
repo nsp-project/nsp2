@@ -11,6 +11,7 @@
   graph_layout(G,engine,rect=[0,0,100,100])
   G=graph_import_dot(fname)
   graph_export_dot(G,fname)
+  graph_export_tikz(G,fname,unit=0.1)
   graph_render(G,fname,engine='nop2')
 \end{verbatim}
 \end{calling_sequence}
@@ -47,7 +48,7 @@
     \verb!save! and \verb!load!, in files with the suffix \verb!.ngraph!;
   \item \emph{Import DOT} reads a DOT file;
   \item the menu of \emph{Export} gives the format: a drawing made by
-    Graphviz (PDF, SVG, PNG, EPS) or a DOT file. The suffix is added to the
+    Graphviz (PDF, SVG, PNG, EPS), a TikZ picture or a DOT file. The suffix is added to the
     file name when it is missing;
   \item the menu of \emph{Layout} places the nodes: \verb!circle! and
     \verb!spring! are computed by nsp, the other entries are Graphviz
@@ -118,6 +119,12 @@
   \verb!graph_import_dot! the arcs may be numbered differently. For other
   DOT files, arcs are directed, node names and labels which are not numbers
   are lost, and a layout is computed if the node positions are missing.
+
+  \verb!graph_export_tikz! writes a \verb!tikzpicture! environment with
+  the positions, sizes, colors, thickness and values of the graph. The file
+  is included with \verb!\input! in a document which uses the package
+  \verb!tikz!; \verb!unit! is the size in cm of a unit of the graph.
+  Graphviz is not needed.
 
   \verb!graph_render! draws the graph with Graphviz in a file whose suffix
   gives the format (\verb!pdf!, \verb!svg!, \verb!png!, \ldots). The default
