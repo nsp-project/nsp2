@@ -265,9 +265,12 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
         // remap colors according to colomap size
         if options.iskey['colormap'] then
           ncol=size(options.colormap,1);
+        elseif ~isempty(A.colormap) then
+          ncol=size(A.colormap,1);
+        elseif ~isempty(F.gc.colormap) then
+          ncol=size(F.gc.colormap,1);
         else
-          cmap=xget('colormap');
-          ncol=size(cmap,1);
+          ncol=size(xget('colormap'),1);
         end
         C=options.colors;
         C=ncol*(C-min(C))/(max(C)-min(C));
