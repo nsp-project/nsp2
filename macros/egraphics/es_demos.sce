@@ -236,3 +236,6 @@ function es_demo_champ3()
   n=length(x)*length(y)*length(z);
   champ3(x,y,z,rand(n,1),rand(n,1),rand(n,1));
 endfunction
+
+
+es_demos()
