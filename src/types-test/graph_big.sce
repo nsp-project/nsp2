@@ -3,8 +3,6 @@
 
 if ~exists('k') then k=30;end
 
-exec('NSP/src/types-test/graph_editor.sce');
-
 function G=graph_big(k)
   tic();
   G=graph_create();
