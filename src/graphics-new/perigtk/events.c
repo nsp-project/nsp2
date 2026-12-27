@@ -314,7 +314,8 @@ static void locator_button_motion(GtkEventControllerMotion *controller,
  *
  * handler for the "key-pressed" signal (capture phase on the window).
  *
- * Returns: %FALSE (other handlers are also to be activated)
+ * Returns: %TRUE if the key is consumed by a getkey request, %FALSE
+ * otherwise (other handlers are also to be activated)
  **/
 
 static gboolean key_press_event_new (GtkEventControllerKey *controller, guint keyval,
@@ -349,6 +350,8 @@ static gboolean key_press_event_new (GtkEventControllerKey *controller, guint ke
 	  nsp_event_info.mask = state;
 	  nsp_gtk_main_quit();
 	}
+      /* the key is consumed: it must not also activate a widget */
+      return TRUE;
     }
   return FALSE; /* also want other handlers to be activated */
 }

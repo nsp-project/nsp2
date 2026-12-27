@@ -611,6 +611,12 @@ static GtkWidget *sci_menu_to_gtkmenubar(BCG *Xgc,menu_entry *m,GtkWidget *windo
   g_object_set_data_full (G_OBJECT (menubar), "nsp-actions", group, g_object_unref);
   gtk_widget_add_controller ( (window != NULL) ? window : menubar, controller);
   g_object_set_data (G_OBJECT (menubar), "nsp-shortcuts", controller);
+  /* graphic windows: keys are read by xclick/xgetmouse, a menu button
+   * must not take the focus (space would open the File menu and then
+   * activate Clear). Menus remain usable with the mouse and the
+   * accelerators.
+   */
+  if ( Xgc != NULL ) gtk_widget_set_can_focus (menubar, FALSE);
   while ( m != NULL)
     {
       sci_menubar_add_menu_entry(Xgc,menubar,m,show_all);
