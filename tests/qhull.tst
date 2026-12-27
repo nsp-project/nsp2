@@ -102,10 +102,7 @@ end
 
 [C,F] = voronoin(pts);
 if ~and(isinf(C(1,:))) then pause;end 
-V = C(2:$,:);
-// sort the vertices (by x then y)
-[key,k] = sort(10*V(:,1)+V(:,2), dir='i');
-V = V(k,:);
+V = sort(C(2:$,:), type='ldr', dir='i');
 if norm(V - [0,0.5; 0.5,0; 0.5,1; 1,0.5]) > 1.e-10 then pause;end 
 if size(F,'*') <> 5 then pause;end 
 // the region of the center is bounded
