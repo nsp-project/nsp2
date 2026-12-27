@@ -67,4 +67,17 @@ function [x,y,z]=cylinder(u,v); x=cos(u); y=sin(u); z=v; endfunction
 function c=height(u,v); c=v; endfunction
 check("surf(u,v,f,c) colors", ...
       "surf(linspace(0,6,10),linspace(0,1,5),cylinder,height,colormap=jetcolormap(16)); S=get_current_objs3d().children($); ok=max(S.Mval)==16 && min(S.Mval)==0;");
+
+// view
+check("view(2)","surf(1:3,1:2,[1,2,3;4,5,6]); view(2); A=get_current_objs3d(); ok=A.theta==-90 && A.alpha==0;");
+check("view(3)","surf(1:3,1:2,[1,2,3;4,5,6]); view(2); view(3); A=get_current_objs3d(); ok=A.theta==45 && A.alpha==35;");
+check("view(az,el)","surf(1:3,1:2,[1,2,3;4,5,6]); view(30,40); A=get_current_objs3d(); ok=A.theta==30 && A.alpha==50;");
+check("view([az,el])","surf(1:3,1:2,[1,2,3;4,5,6]); view([60,20]); A=get_current_objs3d(); ok=A.theta==60 && A.alpha==70;");
+check("view([x,y,z])","surf(1:3,1:2,[1,2,3;4,5,6]); view([0,0,1]); ok=abs(get_current_objs3d().alpha)<1.e-8;");
+check("view(2) on a 2d plot","plot(1:3,1:3); view(2); ok=type(get_current_axes(),''short'')==''axes'';");
+check_error("view(30,40) on a 2d plot","plot(1:3,1:3); view(30,40);");
+
+// figure
+check("figure()","a=figure(); b=figure(); ok=a==0 && b==1 && size(winsid(),''*'')==2;");
+check("figure(n)","figure(3); plot(1:3,1:3); figure(5); figure(3); ok=xget(''window'')==3 && size(winsid(),''*'')==2;");
 xdel(winsid());
