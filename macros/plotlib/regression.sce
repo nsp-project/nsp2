@@ -71,11 +71,17 @@ check("surf(u,v,f,c) colors", ...
 // view
 check("view(2)","surf(1:3,1:2,[1,2,3;4,5,6]); view(2); A=get_current_objs3d(); ok=A.theta==-90 && A.alpha==0;");
 check("view(3)","surf(1:3,1:2,[1,2,3;4,5,6]); view(2); view(3); A=get_current_objs3d(); ok=A.theta==45 && A.alpha==35;");
-check("view(az,el)","surf(1:3,1:2,[1,2,3;4,5,6]); view(30,40); A=get_current_objs3d(); ok=A.theta==30 && A.alpha==50;");
-check("view([az,el])","surf(1:3,1:2,[1,2,3;4,5,6]); view([60,20]); A=get_current_objs3d(); ok=A.theta==60 && A.alpha==70;");
+check("view(az,el)","surf(1:3,1:2,[1,2,3;4,5,6]); view(30,40); A=get_current_objs3d(); ok=A.theta==-60 && A.alpha==50;");
+check("view([az,el])","surf(1:3,1:2,[1,2,3;4,5,6]); view([60,20]); A=get_current_objs3d(); ok=A.theta==-30 && A.alpha==70;");
 check("view([x,y,z])","surf(1:3,1:2,[1,2,3;4,5,6]); view([0,0,1]); ok=abs(get_current_objs3d().alpha)<1.e-8;");
 check("view(2) on a 2d plot","plot(1:3,1:3); view(2); ok=type(get_current_axes(),''short'')==''axes'';");
 check_error("view(30,40) on a 2d plot","plot(1:3,1:3); view(30,40);");
+
+check("view(0,90) is view(2)","surf(1:3,1:2,[1,2,3;4,5,6]); view(0,90); A=get_current_objs3d(); ok=A.theta==-90 && A.alpha==0;");
+check("view= option is view()","surf(1:3,1:2,[1,2,3;4,5,6],view=[30,40]); A=get_current_objs3d(); ok=A.theta==-60 && A.alpha==50;");
+check("view=[x,y,z] from above","surf(1:3,1:2,[1,2,3;4,5,6],view=[0,0,1]); ok=abs(get_current_objs3d().alpha)<1.e-8;");
+check("view=[x,y,z] is view([x,y,z])", ...
+      "surf(1:3,1:2,[1,2,3;4,5,6],view=[1,1,1]); A=get_current_objs3d(); a=[A.theta,A.alpha]; view([1,1,1]); ok=norm(a-[A.theta,A.alpha])<1.e-8;");
 
 // figure
 check("figure()","a=figure(); b=figure(); ok=a==0 && b==1 && size(winsid(),''*'')==2;");
