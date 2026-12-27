@@ -335,6 +335,8 @@ function [ok,str,arglist,H]=detect_options(typeOfPlot,arglist,Hin)
     for i=1:size(values,'*') do
       value=values{i};
       if type(value,'short')=='s' then
+        // automatic bounds are already tight
+        if or(value==['tight','auto','on']) then continue;end
         I=find(value==styles_mtlb);
         if ~isempty(I) then H.axesflag=styles_nsp(I);continue;end
         if value.equal['equal'] then H.iso=%t;continue;end
@@ -517,17 +519,15 @@ function [ok,str,arglist,H]=detect_options(typeOfPlot,arglist,Hin)
        if ~ok then return;end
        H.shade=shading;
       case 'axis' then
-       [ok,msg,Ha]=parse_Axis(typeOfPlot,key,value);
+       [ok,str,Ha]=parse_Axis(typeOfPlot,key,value);
        if ~ok then return;end
        H.merge[Ha];
       case 'ticksx' then
-       [ok,str,ticksx]=parse_Ticks(typeOfPlot,key,value);
-       if ~ok then return;end
-       H.ticksx=ticksx;
+       str=sprintf('%s: the ticksx property is not supported',typeOfPlot);
+       ok=%f;return;
       case 'ticksy' then
-       [ok,str,ticksx]=parse_Ticks(typeOfPlot,key,value);
-       if ~ok then return;end
-       H.ticksx=ticksx;
+       str=sprintf('%s: the ticksy property is not supported',typeOfPlot);
+       ok=%f;return;
       case 'background' then
        [ok,str,background]=parse_Color(typeOfPlot,key,value);
        if ~ok then return;end
@@ -562,29 +562,29 @@ function [ok,str,arglist,H]=detect_options(typeOfPlot,arglist,Hin)
        H.gridFlag=gridFlag;
        H.gridColor=gridColor;
       case {'displayname','legend'} then
-       [ok,msg,legends]=parse_Legend(typeOfPlot,key,value)
+       [ok,str,legends]=parse_Legend(typeOfPlot,key,value)
        if ~ok then return;end
        H.Legend=legends;
        // for k=1:nbProc; argList.remove_first[]; end;
       case 'location' then
-       [ok,msg,leg_position]=parse_Location(typeOfPlot,key,value);
+       [ok,str,leg_position]=parse_Location(typeOfPlot,key,value);
        if ~ok then return;end
        H.Location=leg_position;
       case 'colormap' then
-       [ok,msg,cmap]=parse_Colormap(typeOfPlot,key,value);
+       [ok,str,cmap]=parse_Colormap(typeOfPlot,key,value);
        if ~ok then return;end
        H.colormap=cmap;
       case 'xscale' then
        // Parsing function for the 'Xscale' or 'Yscale' property
-       [ok,msg,scale]=parse_Scale(typeOfPlot,key,value)
+       [ok,str,scale]=parse_Scale(typeOfPlot,key,value)
        if ~ok then return;end
        H.Xscale=scale;
       case 'yscale' then
-       [ok,msg,scale]=parse_Scale(typeOfPlot,key,value)
+       [ok,str,scale]=parse_Scale(typeOfPlot,key,value)
        if ~ok then return;end
        H.Yscale=scale;
       case 'margin' then
-       [ok,msg,margin]=parseMargin(typeOfPlot,key,value)
+       [ok,str,margin]=parseMargin(typeOfPlot,key,value)
       else
         str=sprintf('%s: %s is an unknown property name',typeOfPlot,key);
         ok=%f
