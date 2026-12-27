@@ -80,11 +80,16 @@ function pcolor(varargin,varargopt)
                    [Y(i,j),Y(i+1,j),Y(i+1,j+1),Y(i,j+1)],fill_color = Z(i,j));
           end
 	end
+      elseif length(Y)==size(Z,1) && length(X)==size(Z,2) then
+	// matlab convention, as given by meshgrid
+	[X,Y]=meshgrid(X(:),Y(:));
+	pcolor(X,Y,Z,varargopt(:));
       elseif length(X)==size(Z,1) && length(Y)==size(Z,2) then
+	// Z given with the ndgrid layout (only for non square Z)
 	[X,Y]=ndgrid(X(:),Y(:));
 	pcolor(X,Y,Z,varargopt(:));
       else
-	error("pcolor: X, Y and Z should share the same size or size(Z)=[length(X),length(Y)];");
+	error("pcolor: X, Y and Z should share the same size or size(Z)=[length(Y),length(X)];");
       end
     else
       error("pcolor: should be called with one or three explicit parameters");
