@@ -91,13 +91,14 @@ function plot3(varargin,varargopt)
 
   options=hash(10);
   if H.iskey['axesflag'] && H.axesflag==0 then options.box_style="none";end
-  if H.iskey['colormap'] then options.colormap=H.colormap;end
+  // param3d has no colormap option: it is an attribute of the objs3d
+  if H.iskey['colormap'] then A.colormap=H.colormap;end
   if H.iskey['shade'] then options.shade=H.shade;end
   if H.iskey['azimuth'] then options.theta=H.azimuth;end
   if H.iskey['elevation'] then options.alpha=90-H.elevation;end
   if H.iskey['iso'] then options.iso=H.iso;end
   if H.iskey['lightVect'] then lightVect=H.lightVect;else lightVect=[1;1;1];end
-  if H.iskey['rect'] && length(H.rect)==6 then option.ebox=H.rect;end
+  if H.iskey['rect'] && length(H.rect)==6 then options.ebox=H.rect;end
   auto_clear=F.gc.auto_clear
   F.gc.set[auto_clear = %f];
 
