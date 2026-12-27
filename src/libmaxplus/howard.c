@@ -672,7 +672,7 @@ static void Semi_Free_Memory()
 
 
 
-void Show_Info()
+static void Show_Info()
 {
   if (verbosemode >0)
     {
@@ -686,7 +686,7 @@ void Show_Info()
     }
 }
 
-void Semi_Show_Info()
+static void Semi_Show_Info()
 {
   if (verbosemode >0)
     {
@@ -775,7 +775,7 @@ static int Semi_Security_Check()
   return(errorflag);
 }
 
-void Import_Arguments(int *IJ, double *A,int NNODES, int NARCS, double *CHI, double *V, int *POLICY, int *NITERATIONS, int *NCOMPONENTS, int VERBOSEMODE)
+static void Import_Arguments(int *IJ, double *A,int NNODES, int NARCS, double *CHI, double *V, int *POLICY, int *NITERATIONS, int *NCOMPONENTS, int VERBOSEMODE)
 {
 ij=IJ;
 a=A;
@@ -789,7 +789,7 @@ NComponents=NCOMPONENTS;
 verbosemode=VERBOSEMODE;
 }
 
-void Semi_Import_Arguments(int *IJ, double *A,double *T,int NNODES, int NARCS, double *CHI, double *V, int *POLICY, int *NITERATIONS, int *NCOMPONENTS, int VERBOSEMODE)
+static void Semi_Import_Arguments(int *IJ, double *A,double *T,int NNODES, int NARCS, double *CHI, double *V, int *POLICY, int *NITERATIONS, int *NCOMPONENTS, int VERBOSEMODE)
 {
 ij=IJ;
 a=A;

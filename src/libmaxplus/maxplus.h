@@ -32,11 +32,17 @@ extern void matrix_star (double *B, int n, double *C);
 extern void Display_Policy(int *,double *,int);
 extern void Display_Semi_Policy(int *,double *,double *, int);
 extern void Display_Vector(int, double *);
+#if 0 /* not used */
 extern void Display_Vector_String(int, const double *, const char *);
+#endif
 extern void Display_Sparse_Matrix(int, const int *,const double *);
 extern void Display_Semi_Sparse_Matrix(int, int *,double *,double *);
+#if 0 /* not used */
 extern void Display_Max_Policy(int *,int );
+#endif
+#if 0 /* not used */
 extern void Display_Min_Max_Function(int, int *,double *,int *);
+#endif
 
 #endif 
 

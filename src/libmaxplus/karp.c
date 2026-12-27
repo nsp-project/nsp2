@@ -102,8 +102,7 @@ static int Karp(const NspMatrix *IJ,const NspMatrix *A,int nnodes, int entry, do
 
   if (( V = nsp_matrix_create(NVOID,'r',SIZE,1)) == NULLMAT) 
     {
-      Scierror("Error: you may try Karp_Big, which is twice slower\n");
-      Scierror("\tbut only requires a linear space\n");
+      Scierror("Error: karp: not enough memory\n");
       return FAIL;
     }
   for (i=0; i<SIZE; i++)
@@ -145,6 +144,7 @@ static int Karp(const NspMatrix *IJ,const NspMatrix *A,int nnodes, int entry, do
 }
 
 
+#if 0 /* not used */
 /* 
  * Karp algorithm for very large matrices. Twice slower than
  * the original Karp's algorithm above, but requires only O(nnodes) space 
@@ -229,6 +229,8 @@ void Karp_Big(int *ij,double *A,int nnodes, int narcs, int entry, double *u)
   free(W);
   free(V);
 }
+#endif
+
 
 
 

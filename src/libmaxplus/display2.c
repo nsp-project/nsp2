@@ -25,6 +25,7 @@ void Display_Semi_Policy(int *pi,double *c,double *tau, int nnodes)
 }
 
 
+#if 0 /* not used */
 void Display_Max_Policy(int *pi,int nnodes)
 {
   int i;
@@ -33,6 +34,8 @@ void Display_Max_Policy(int *pi,int nnodes)
       printf("pi(%d)=%d\n",i,pi[i]);
     }
 }
+#endif
+
 
 
 void Display_Vector(int nnodes, double *v)
@@ -44,6 +47,7 @@ void Display_Vector(int nnodes, double *v)
     }
 }
 
+#if 0 /* not used */
 void Display_Vector_String(int nnodes,const double *v,const char *s)
 {
   int i;
@@ -53,6 +57,8 @@ void Display_Vector_String(int nnodes,const double *v,const char *s)
       printf("(%d)= %g\n",i,v[i]);
     }
 }
+#endif
+
 
 void Display_Sparse_Matrix(int narcs,const int *ij,const double *A)
 {
@@ -72,6 +78,7 @@ void Display_Semi_Sparse_Matrix(int narcs, int *ij,double *A, double *t)
     }
 }
 
+#if 0 /* not used */
 void Display_Min_Max_Function(int narcs, int *ij,double *A,int *P)
 {
   int i;
@@ -82,6 +89,8 @@ void Display_Min_Max_Function(int narcs, int *ij,double *A,int *P)
     }
   printf("DONE\n");
 }
+#endif
+
 
 
 

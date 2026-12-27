@@ -17,6 +17,7 @@
 #define max(M,N) (M > N ? M : N)
 #define notzero(x) (x>testepsilon)
 
+#if 0 /* not used */
 void print_matrix(double *B,int n,int q)
 {
   int k,l;
@@ -29,7 +30,10 @@ void print_matrix(double *B,int n,int q)
       printf("\n");
     }
   }
+#endif
 
+
+#if 0 /* not used */
 void  print_vector(double *b,int n)
   {
     int k;
@@ -37,6 +41,8 @@ void  print_vector(double *b,int n)
       printf("%g\t",b[k]);
     printf("\n");
   }
+#endif
+
 
 int in_span(double *A, int n, int p, double *b, double precision)
 {
@@ -411,7 +417,7 @@ void rowbasis(double *A,int n,double *B,double **U, int *q, double precision)
 }
 
 /* returns the number of generators */
-int rowbasis2(double *A,int n,double *B,double **U, double precision)
+static int rowbasis2(double *A,int n,double *B,double **U, double precision)
 { double *V;
  int i,j,k,R,Q;
  V=(double *)calloc(n*n*n, sizeof(double));
@@ -448,7 +454,7 @@ int rowbasis2(double *A,int n,double *B,double **U, double precision)
  return(Q);
 }
 
-int rowbasis3(double *A,int n,double *B,int p,double *U, double **UU, double precision)
+static int rowbasis3(double *A,int n,double *B,int p,double *U, double **UU, double precision)
 { double *V;
  int i,j,k,R,Q;
  V=(double *)calloc(p*n*n, sizeof(double));
@@ -504,7 +510,7 @@ void product(double *A, int n, int p, double *B, int q, double *C)
    }
 }
 
-double scalar_star(double a)
+static double scalar_star(double a)
 {
   if (a<=0)
     {
@@ -516,7 +522,7 @@ double scalar_star(double a)
     }
 }
 
-double secure_max_add(double a,double b,double c,double d)
+static double secure_max_add(double a,double b,double c,double d)
 {
   /* max(a,b+c+d) with infinite handling */
   if (b<=MAXPLUS_EPSILON)
@@ -611,7 +617,7 @@ void matrix_plus(double *b, int n, double *c)
    }
 }
 
-void product_line(int i, double *A, int n, int p, double *B, int q, double *C)
+static void product_line(int i, double *A, int n, int p, double *B, int q, double *C)
 { int I,j,k,K;
  double m;
  {K=0;
@@ -630,6 +636,7 @@ void product_line(int i, double *A, int n, int p, double *B, int q, double *C)
  }
 }
 
+#if 0 /* not used */
 /* returns the number of solutions */
 /* solve is numerically unstable it should not be used */
 int maxp_solve(double *A, int n, int p, double *B, double *C, int r, double **U,double precision)
@@ -701,6 +708,8 @@ int maxp_solve(double *A, int n, int p, double *B, double *C, int r, double **U,
  free(*UUU);
  return(q);
 }
+#endif
+
 
 int maxp_solve2(double *A, int n, int p, double *B, double **SOLUTIONS, double precision)
 { int q,qnew,i;
@@ -748,6 +757,7 @@ int maxp_solve2(double *A, int n, int p, double *B, double **SOLUTIONS, double p
  return(q);
 }
 
+#if 0 /* not used */
 double norm(double *U, int n, int p)
 {
   double m;
@@ -757,6 +767,8 @@ double norm(double *U, int n, int p)
     m=max(m,U[i]);
   return(abs(m));
 }
+#endif
+
 
 int maxp_solve3(double *A, int n, int p, double *B, double **SOLUTIONS, double precision)
 { int q,qnew,i;
