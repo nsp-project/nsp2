@@ -46,4 +46,25 @@ check_error("plot(x,%t)","plot(1:3,%t);");
 check("plot ylabel","plot(1:3,1:3,xlabel=''XX'',ylabel=''YY''); A=get_current_axes(); ok=A.x==''XX'' && A.y==''YY'';");
 
 check("hold before the first figure","hold(''on''); plot(1:3,1:3); plot(1:3,3:-1:1); A=get_current_axes(); ok=size(A.children,''*'')==2;");
+
+// title= on 3d plots
+check("surf title=","surf(1:3,1:2,[1,2,3;4,5,6],title=''TT''); ok=get_current_objs3d().title==''TT'';");
+check("plot3 title=","plot3(1:3,1:3,1:3,title=''TT''); ok=get_current_objs3d().title==''TT'';");
+check("fill3 title=","fill3([0;1;0],[0;0;1],[0;0;1],1,title=''TT''); ok=get_current_objs3d().title==''TT'';");
+check("trisurf title=","trisurf([1,2,3],[0,1,0],[0,0,1],[0,1,2],title=''TT''); ok=get_current_objs3d().title==''TT'';");
+
+// axis
+check("axis(''equal'')","plot(1:3,1:3); axis(''equal''); ok=get_current_axes().iso;");
+check("axis(''off'') and axis(''on'')","plot(1:3,1:3); axis(''off''); a=get_current_axes().axes; axis(''on''); ok=a==0 && get_current_axes().axes==1;");
+check("axis(''off'') in 3d","surf(1:3,1:2,[1,2,3;4,5,6]); axis(''off''); ok=~get_current_objs3d().with_box;");
+check("axis=''tight''","surf(1:3,1:2,[1,2,3;4,5,6],axis=''tight''); ok=%t;");
+check("ticksx= gives a message","res=execstr(''plot(1:3,1:3,ticksx=1)'',errcatch=%t); ok=~res && ~isempty(strindex(catenate(lasterror()),''not supported''));");
+
+// colors
+check("tripcolor colormap=","tripcolor([1,2,3],[0,1,0],[0,0,1],[0,1,2],colormap=graycolormap(16)); ok=size(get_current_figure().gc.colormap,1)==16;");
+
+function [x,y,z]=cylinder(u,v); x=cos(u); y=sin(u); z=v; endfunction
+function c=height(u,v); c=v; endfunction
+check("surf(u,v,f,c) colors", ...
+      "surf(linspace(0,6,10),linspace(0,1,5),cylinder,height,colormap=jetcolormap(16)); S=get_current_objs3d().children($); ok=max(S.Mval)==16 && min(S.Mval)==0;");
 xdel(winsid());
