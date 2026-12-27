@@ -39,6 +39,12 @@
   function returns at once; changes made afterwards on \verb!G! by script
   are displayed.
 
+  \paragraph{Buttons}
+  Above the drawing, \emph{Save} and \emph{Load} write and read the graph
+  with \verb!save! and \verb!load!. \emph{Export} writes a DOT file if the
+  name ends with \verb!.dot!, and otherwise draws the graph with Graphviz in
+  the format given by the suffix (\verb!pdf! when there is none).
+
   \paragraph{Mouse and keyboard}
   \begin{itemize}
   \item left button: select and move a node, an arc or an intermediate
