@@ -36,11 +36,11 @@ function a = polyarea (x, y, dim)
     return;
   end
   if size(x,'*')==0 then a=x;return;end
-  if (nargin == 2)
-    a = abs (sum (x .* (shift (y, -1) - shift (y, 1)),'r')) / 2;
-  else
-    a = abs (sum (x .* (shift (y, -1, dim) - shift (y, 1, dim)), dim)) / 2;
+  if nargin == 2 then
+    // sum along the first non singleton dimension
+    if size(x,1) == 1 then dim = 2; else dim = 1; end
   end
+  a = abs (sum (x .* (shift (y, -1, dim) - shift (y, 1, dim)), dim)) / 2;
 endfunction
 
 if %f then 
