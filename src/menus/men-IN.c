@@ -831,8 +831,6 @@ static int int_delmenu(Stack stack, int rhs, int opt, int lhs)
   int gwin=-1;
   char *button;
 
-  if ( nsp_is_gtk_window() == FALSE) return 0;
-
   CheckRhs(1,2);
   
   if (IsMatObj(stack,1)) 
@@ -845,6 +843,8 @@ static int int_delmenu(Stack stack, int rhs, int opt, int lhs)
     {
       if ((button = GetStringUtf8(stack,1)) == (char*)0) return RET_BUG;
     }
+  /* gwin == -1: menu of the main window, which does not exist with -nw */
+  if ( gwin == -1 && nsp_is_gtk_window() == FALSE) return 0;
   nsp_menus_delete_button(gwin,button);
   return 0;
 }
