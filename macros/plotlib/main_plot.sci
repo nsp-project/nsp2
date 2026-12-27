@@ -212,7 +212,14 @@ function main_plot(typeOfPlot,argList,argOpt)
             liste($+1)=list(X(:,j),Y(:,j),Hc);
           end
         end
+      else
+        error(sprintf('%s: abscissa should be followed by a real matrix or a function', ...
+                      typeOfPlot));
+        return;
       end
+    else
+      error(sprintf('%s: argument should be a real matrix',typeOfPlot));
+      return;
     end;// while length(argList)
   end
 
