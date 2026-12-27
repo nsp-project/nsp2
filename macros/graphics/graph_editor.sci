@@ -5,7 +5,7 @@
 //                    (see graph_demo.sce)
 // graph_editor(G,edit=%f)  only show G, returns immediately
 //
-// buttons Save, Load, Export: above the drawing
+// buttons Save, Load, Import DOT, Export: above the drawing
 // left button : select and move a node, an arc or an arc control point
 // right button: menu
 // new arc     : click the tail node, then left clicks for the intermediate
@@ -358,13 +358,32 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     graph_run(graph_menu_process,list(list(args(1),0,0,args(2))));
   endfunction
 
+  function button=graph_export_button(win)
+    // a button with a menu which gives the available formats
+    labels=['PDF','SVG','PNG','EPS','DOT'];
+    formats=['pdf','svg','png','eps','dot'];
+    menu=g_menu_new();
+    group=g_simple_action_group_new();
+    for i=1:size(labels,'*')
+      name=formats(i);
+      group.add_action_entries[[name,"",""]];
+      action=group.lookup_action[name];
+      action.connect["activate",menu_action,list(19,0,0,win,name)];
+      menu.append_item[g_menu_item_new(labels(i),'ex.'+name)];
+    end
+    button=gtk_menu_button_new();
+    button.set_label['Export'];
+    button.set_menu_model[menu];
+    button.insert_action_group["ex",group];
+  endfunction
+
   function graph_toolbar(win)
     // the window contains a vertical box whose first child is the box of
     // the menubar: the buttons are added below the menubar
     menubox=nsp_graphic_widget(win).get_child[].get_children[](1);
     bar=gtk_box_new(GTK.ORIENTATION_HORIZONTAL,spacing=4);
-    labels=['Save','Load','Export'];
-    kinds=[8,9,19];
+    labels=['Save','Load','Import DOT'];
+    kinds=[8,9,16];
     for i=1:size(labels,'*')
       button=gtk_button_new(label=labels(i));
       button.set_focus_on_click[%f];
@@ -374,6 +393,12 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       else
         bar.pack_start[button,expand=%f,fill=%f,padding=0];
       end
+    end
+    button=graph_export_button(win);
+    if gtk_get_major_version() >= 4 then
+      bar.append[button];
+    else
+      bar.pack_start[button,expand=%f,fill=%f,padding=0];
     end
     if gtk_get_major_version() >= 4 then
       menubox.append[bar];
@@ -452,13 +477,15 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       [n,tail,head,xn,yn]=G.get_graph[];
       print(n);print(tail);print(head);print(xn);print(yn);
      case 8 then
-      fname=xgetfile(save=%t);
+      fname=xgetfile(save=%t,masks=['nsp graph files';'*.ngraph']);
       if fname <> "" then
+        words=graph_words(fname,'.');
+        if words($) <> 'ngraph' then fname=fname+'.ngraph';end
         ok=execstr('save(fname,graph=G)',errcatch=%t);
         if ~ok then x_message(['Cannot write '+fname;lasterror()]);end
       end
      case 9 then
-      fname=xgetfile(open=%t);
+      fname=xgetfile(open=%t,masks=['nsp graph files';'*.ngraph']);
       if fname <> "" then
         ok=execstr('load(fname)',errcatch=%t);
         if ~ok then lasterror();end
@@ -494,7 +521,7 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
         graph_layout(G,engines(c),rect=A.frect);end
      case 15 then xdel(win);
      case 16 then
-      fname=xgetfile(open=%t);
+      fname=xgetfile(open=%t,masks=['DOT files';'*.dot']);
       if fname <> "" then
         ok=execstr('H=graph_import_dot(fname)',errcatch=%t);
         if ok then
@@ -503,11 +530,14 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
         else lasterror(); x_message('Cannot read '+fname);end
       end
      case {17,18,19} then
-      // 17: DOT file, 18: drawing, 19: chosen by the suffix of the file
+      // 17: DOT file, 18: drawing, 19: format args(5) of the Export button
       fname=xgetfile(save=%t);
       if fname <> "" then
-        words=graph_words(fname,'.');
-        if args(1) == 17 || (args(1) == 19 && words($) == 'dot') then
+        if args(1) == 19 then
+          words=graph_words(fname,'.');
+          if words($) <> args(5) then fname=fname+'.'+args(5);end
+        end
+        if args(1) == 17 || (args(1) == 19 && args(5) == 'dot') then
           ok=execstr('graph_export_dot(G,fname)',errcatch=%t);
         else
           if isempty(strindex(fname,'.')) then fname=fname+'.pdf';end
