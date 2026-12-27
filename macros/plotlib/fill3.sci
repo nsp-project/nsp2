@@ -86,5 +86,6 @@ function fill3(varargin,varargopt)
                          vmin = min(val),vmax = max(val));
     A.children($+1)=S;
   end
+  if H.iskey['Title'] then A.title=H.Title;end
   A.invalidate[];
 endfunction

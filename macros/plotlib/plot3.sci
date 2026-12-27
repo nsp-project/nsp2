@@ -83,6 +83,7 @@ function plot3(varargin,varargopt)
 
   [ok,msg,varargin,H]=detect_options('plot3',varargin,varargopt);
   if ~ok then error(msg);return;end
+  H_axes=H;
 
   // Z est a priori une matrice 
   // on peut accepter une fonction 
@@ -137,4 +138,5 @@ function plot3(varargin,varargopt)
     count=count+1;
   end
   F.gc.set[auto_clear = auto_clear];
+  if H_axes.iskey['Title'] then A.title=H_axes.Title;A.invalidate[];end
 endfunction

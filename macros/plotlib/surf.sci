@@ -301,6 +301,7 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
     end
   end
   plot3d1(X,Y,Z,options(:));
+  if H.iskey['Title'] then A=get_current_objs3d();A.title=H.Title;A.invalidate[];end
 endfunction
 
 function surf(varargin,varargopt)
