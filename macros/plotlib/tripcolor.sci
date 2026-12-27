@@ -41,7 +41,11 @@ function tripcolor(T,x,y,z,varargin,varargopt)
   options.paint=%t;
 
   T1=[ones(size(T,1),1),T,ones(size(T,1),1)]
-  xset('colormap',jetcolormap(64));
+  if H.iskey['colormap'] then
+    xset('colormap',H.colormap);
+  elseif isempty(F.gc.colormap) then
+    xset('colormap',jetcolormap(64));
+  end
   fec(x,y,T1,z,options(:));//zminmax=[min(z), max(z)]);
 
   if H.iskey['Xlabel'] && H.Xlabel <> "" then xlabel(H.Xlabel);end
