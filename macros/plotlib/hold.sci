@@ -17,7 +17,7 @@
 // Copyright (C) 2016-2022 - Stephane Mottelet, Jean-Philippe Chancelier
 
 function hold(txt)
-  if isempty(winsid()) then return;end
+  // creates the figure if needed: hold may be called before the first plot
   fig();
   F=get_current_figure();
   select nargin
