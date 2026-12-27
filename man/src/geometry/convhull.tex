@@ -1,0 +1,42 @@
+% -*- mode: latex -*-
+
+\mansection{convhull}
+
+\begin{mandesc}
+  \short{convhull}{convex hull of a set of points of the plane}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+H = convhull(x, y)
+H = convhull(x, y, options)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{x, y}: vectors of same length, coordinates of the points.
+    \vname{options}: string matrix or cell of options passed to Qhull.
+    \vname{H}: column vector of point indices.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+Computes with Qhull the convex hull of the points \verb+(x(i),y(i))+. The result
+\verb+H+ contains the indices of the hull vertices in polygon order, the first
+index being repeated at the end so that \verb+x(H),y(H)+ is a closed polygon.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    x = [0,1,1,0,0.5];
+    y = [0,0,1,1,0.5];
+    H = convhull(x, y)
+    plot2d(x(H), y(H))
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{convhulln}{convhulln}, \manlink{delaunay}{delaunay}, \manlink{polyarea}{polyarea}
+\end{manseealso}

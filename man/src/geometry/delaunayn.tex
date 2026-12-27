@@ -1,0 +1,39 @@
+% -*- mode: latex -*-
+
+\mansection{delaunayn}
+
+\begin{mandesc}
+  \short{delaunayn}{Delaunay triangulation in dimension n}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+T = delaunayn(pts)
+T = delaunayn(pts, options)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{pts}: real matrix, one point per row, $n$ columns for dimension $n$.
+    \vname{options}: string of Qhull options.
+    \vname{T}: matrix with $n+1$ columns, one simplex per row.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+Computes with Qhull the Delaunay triangulation of the rows of \verb+pts+. The
+number of points must be larger than the dimension.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    pts = [0,0; 1,0; 1,1; 0,1; 0.5,0.5];
+    T = delaunayn(pts)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{delaunay}{delaunay}, \manlink{convhulln}{convhulln}, \manlink{voronoin}{voronoin}
+\end{manseealso}

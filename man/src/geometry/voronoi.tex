@@ -1,0 +1,41 @@
+% -*- mode: latex -*-
+
+\mansection{voronoi}
+
+\begin{mandesc}
+  \short{voronoi}{Voronoi diagram of a set of points of the plane}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+voronoi(x, y)
+[vx, vy] = voronoi(x, y)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{x, y}: vectors of same length, coordinates of the points.
+    \vname{vx, vy}: matrices with two rows, one edge of the diagram per column.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+Computes the edges of the Voronoi diagram of the points \verb+(x(i),y(i))+. The
+unbounded edges are cut by adding four points far from the data. When the two
+output arguments are not requested, the diagram is drawn.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    x = [0,1,0,1,0.5];
+    y = [0,0,1,1,0.5];
+    [vx, vy] = voronoi(x, y)
+    voronoi(x, y)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{voronoin}{voronoin}, \manlink{delaunay}{delaunay}
+\end{manseealso}

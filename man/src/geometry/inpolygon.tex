@@ -1,0 +1,41 @@
+% -*- mode: latex -*-
+
+\mansection{inpolygon}
+
+\begin{mandesc}
+  \short{inpolygon}{test if points are inside a polygon}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+[in, on] = inpolygon(x, y, xv, yv)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{x, y}: real matrices of same size, coordinates of the points to test.
+    \vname{xv, yv}: real vectors of same size, coordinates of the polygon vertices.
+    \vname{in}: boolean matrix, \verb+%t+ for the points inside the polygon.
+    \vname{on}: boolean matrix, \verb+%t+ for the points on its boundary.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+The polygon may be non convex, and its first vertex need not be repeated at the
+end. For a point on the boundary the value of \verb+in+ is not significant: use
+\verb+in | on+ to include the boundary and \verb+in & ~on+ to exclude it.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    xv = [0,1,1,0];
+    yv = [0,0,1,1];
+    [in, on] = inpolygon([0.5,2,1], [0.5,0.5,0.5], xv, yv)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{polyarea}{polyarea}, \manlink{convhull}{convhull}
+\end{manseealso}

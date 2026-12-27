@@ -1,0 +1,43 @@
+% -*- mode: latex -*-
+
+\mansection{polyarea}
+
+\begin{mandesc}
+  \short{polyarea}{area of a polygon}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+a = polyarea(x, y)
+a = polyarea(x, y, dim)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{x, y}: arrays of same size, coordinates of the vertices in polygon order.
+    \vname{dim}: 1 or 2, dimension along which the vertices are stored.
+    \vname{a}: area, or vector of areas when several polygons are given.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+Computes the area of a polygon which does not intersect itself. The first
+vertex need not be repeated. Without \verb+dim+, vectors are accepted as rows
+or columns and a matrix gives one polygon per column.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    polyarea([0,1,1,0], [0,0,1,1])
+    // two polygons stored by columns
+    x = [0,0; 1,2; 1,2; 0,0];
+    y = [0,0; 0,0; 1,3; 1,3];
+    a = polyarea(x, y)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{inpolygon}{inpolygon}, \manlink{convhull}{convhull}, \manlink{shift}{shift}
+\end{manseealso}

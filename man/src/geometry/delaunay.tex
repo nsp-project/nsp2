@@ -1,0 +1,44 @@
+% -*- mode: latex -*-
+
+\mansection{delaunay}
+
+\begin{mandesc}
+  \short{delaunay}{Delaunay triangulation of a set of points}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+T = delaunay(x, y)
+T = delaunay(x, y, z)
+T = delaunay(pts)
+T = delaunay(..., options)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{x, y, z}: coordinates of the points (arrays of same size).
+    \vname{pts}: real matrix, one point per row.
+    \vname{options}: string matrix or cell of options passed to Qhull.
+    \vname{T}: matrix of point indices, one triangle (or tetrahedron) per row.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+Computes with Qhull the Delaunay triangulation of the points. In dimension $n$
+each row of \verb+T+ contains the $n+1$ indices of the vertices of a simplex.
+The order of the rows and of the indices in a row is not specified.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    x = [-1, 0, 1, 0];
+    y = [0, 1, 0, -1];
+    T = delaunay(x, y)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{delaunayn}{delaunayn}, \manlink{voronoi}{voronoi}, \manlink{convhull}{convhull}
+\end{manseealso}

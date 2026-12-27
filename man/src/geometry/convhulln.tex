@@ -1,0 +1,45 @@
+% -*- mode: latex -*-
+
+\mansection{convhulln}
+
+\begin{mandesc}
+  \short{convhulln}{convex hull of a set of points in dimension n}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+H = convhulln(pts)
+[H, v] = convhulln(pts, options, use_2d=%f, verbose=%f)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{pts}: real matrix, one point per row, $n$ columns for dimension $n$.
+    \vname{options}: string of Qhull options.
+    \vname{use\_2d}: for points of the plane, returns the hull as a closed polygon.
+    \vname{verbose}: display the Qhull output.
+    \vname{H}: matrix of point indices, one facet of the hull per row.
+    \vname{v}: volume of the hull (its area in the plane).
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+Computes with Qhull the convex hull of the rows of \verb+pts+. Each row of
+\verb+H+ gives the indices of the points of one facet. In the plane, the facets
+are edges; with \verb+use_2d=%t+, \verb+H+ is instead a column vector of
+vertex indices in polygon order, the first one being repeated at the end.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    // the unit cube
+    cube = [0,0,0; 1,0,0; 0,1,0; 0,0,1; 1,1,0; 1,0,1; 0,1,1; 1,1,1];
+    [H, v] = convhulln(cube)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{convhull}{convhull}, \manlink{delaunayn}{delaunayn}
+\end{manseealso}

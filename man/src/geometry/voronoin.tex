@@ -1,0 +1,43 @@
+% -*- mode: latex -*-
+
+\mansection{voronoin}
+
+\begin{mandesc}
+  \short{voronoin}{Voronoi diagram in dimension n}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+[C, F] = voronoin(pts)
+[C, F] = voronoin(pts, options)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{pts}: real matrix, one point per row.
+    \vname{options}: string of Qhull options.
+    \vname{C}: matrix of the Voronoi vertices, one per row. The first row is \verb+Inf+
+      and stands for the point at infinity.
+    \vname{F}: cell array, one cell per input point, giving the rows of \verb+C+
+      which are the vertices of its Voronoi region.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+Computes with Qhull the Voronoi diagram of the rows of \verb+pts+. A region
+whose list of vertices contains the index 1 is unbounded. In the plane at least
+four points which are not all on a same circle are needed.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    pts = [0,0; 1,0; 1,1; 0,1; 0.5,0.5];
+    [C, F] = voronoin(pts)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{voronoi}{voronoi}, \manlink{delaunayn}{delaunayn}
+\end{manseealso}

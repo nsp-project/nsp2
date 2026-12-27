@@ -1,0 +1,44 @@
+% -*- mode: latex -*-
+
+\mansection{shift}
+
+\begin{mandesc}
+  \short{shift}{circular shift of the elements of a matrix}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+y = shift(x, b)
+y = shift(x, b, dim)
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{x}: matrix.
+    \vname{b}: integer, number of positions.
+    \vname{dim}: 1 to shift the rows, 2 to shift the columns.
+    \vname{y}: matrix of same size as \verb+x+.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+The elements of \verb+x+ are moved \verb+b+ positions forward (backward if
+\verb+b+ is negative), those leaving one end coming back at the other. Without
+\verb+dim+ the first dimension of size larger than one is used.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    shift([1,2,3,4,5], 2)
+    shift([1,2,3,4,5], -1)
+    m = [1,2,3; 4,5,6; 7,8,9];
+    shift(m, 1)
+    shift(m, 1, 2)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{polyarea}{polyarea}
+\end{manseealso}
