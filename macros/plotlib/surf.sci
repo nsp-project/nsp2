@@ -314,7 +314,7 @@ endfunction
 function surf(varargin,varargopt)
   if nargin==0 then
     S=["x=-1:0.1:1;y=x;";"function z=f(x,y); z=cos(%pi*x.*y); endfunction;";
-       "surf(x,y,f, view=[45 30]);"];
+       "surf(x,y,f, view=[135 30]);"];
     printf("%s\n",S);
     execstr(S);
   else
@@ -327,7 +327,7 @@ function surfl(varargin,varargopt)
     x=-1:0.1:1;
     y=x;
     function z=f(x,y) z=cos(%pi*x .*y);endfunction
-    surfl(x,y,f,view = [45,30]);
+    surfl(x,y,f,view = [135,30]);
   else
     main_surf('surfl',varargin,varargopt,uselight = %t);
   end
@@ -338,7 +338,7 @@ function mesh(varargin,varargopt)
     x=-1:0.1:1;
     y=x;
     function z=f(x,y) z=cos(%pi*x .*y);endfunction
-    mesh(x,y,f,view = [45,30]);
+    mesh(x,y,f,view = [135,30]);
   else
     main_surf('mesh',varargin,varargopt,mesh_only = %t);
   end

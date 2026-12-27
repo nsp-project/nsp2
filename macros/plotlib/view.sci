@@ -19,8 +19,9 @@ function view(az,el)
   // emulates the Matlab view function for 3d plots 
   //   view(2) : view from above, x to the right and y upwards
   //   view(3) : default 3d view 
-  //   view(az,el), view([az,el]), view([x,y,z]) : same angles (in degrees) 
-  //   as the view= option of the plotlib 3d functions 
+  //   view(az,el), view([az,el]) : matlab azimuth and elevation in degrees 
+  //   view([x,y,z]) : direction of the camera 
+  // the view= option of the plotlib 3d functions follows the same rules 
   A=get_current_axes_or_objs3d(create = %f);
   threed=type(A,'short')=='objs3d';
   if nargin==1 && size(az,'*')==1 && az==2 then
@@ -32,9 +33,9 @@ function view(az,el)
   if nargin==1 && size(az,'*')==1 && az==3 then
     theta=45;alpha=35;
   elseif nargin==2 && size(az,'*')==1 && size(el,'*')==1 then
-    theta=az;alpha=90-el;
+    theta=az-90;alpha=90-el;
   elseif nargin==1 && size(az,'*')==2 then
-    theta=az(1);alpha=90-az(2);
+    theta=az(1)-90;alpha=90-az(2);
   elseif nargin==1 && size(az,'*')==3 then
     theta=atan(az(2),az(1))*180/%pi;
     alpha=acos(az(3)/norm(az(:)))*180/%pi;

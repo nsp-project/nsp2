@@ -277,7 +277,8 @@ function [ok,str,arglist,H]=detect_options(typeOfPlot,arglist,Hin)
       end
       [li,co]=size(p);
       if li==2 then
-        az=p(1,:);
+        // matlab azimuth is measured from the -y axis, nsp theta from the x axis
+        az=p(1,:)-90;
         el=p(2,:);
       elseif li==3 then
         ez=zeros(1,co);

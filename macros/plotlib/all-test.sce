@@ -94,7 +94,7 @@ function mot_demo_6()
   title('fill3: shaded mode ')
   
   subplot(2,2,4)
-  fill3(x,y,z,rand(z),axis={'off',[0,4,-2,2,0,4],'vis3d'},view=[60,35]);
+  fill3(x,y,z,rand(z),axis={'off',[0,4,-2,2,0,4],'vis3d'},view=[150,35]);
   title('fill3: multiple options ')
 endfunction
 
@@ -124,7 +124,7 @@ function mot_demo_8()
   function [x,y,z]=sphere(u,v)
     x=sin(v).*cos(u); y=sin(v).*sin(u);z=cos(v);
   endfunction 
-  mesh(u,v,sphere,view=[30 30]);
+  mesh(u,v,sphere,view=[120 30]);
 endfunction
 
 function mot_demo_9()
@@ -162,7 +162,7 @@ function mot_demo_10()
   t = linspace(0,2*%pi,100);
   plot3(sin(t),cos(t),sin(2*t),'r2+',axis={'off'});
   subplot(2,2,2,a3d=%t);
-  plot3(sin(t),cos(t),sin(3*t),'b3',view=[45,10]);
+  plot3(sin(t),cos(t),sin(3*t),'b3',view=[135,10]);
   subplot(2,2,3,a3d=%t);
   plot3(sin(t),cos(t),t,'g3',view=[1 1 1]);
   // plot3(sin(t),cos(t),t,'axis',[xmin xmax ymin ymax zmin zmax]);
@@ -251,7 +251,7 @@ function mot_demo_16()
     y=sin(v).*sin(u);
     z=cos(v);
   endfunction
-  mesh(u,v,sphere,view=[30 30]);
+  mesh(u,v,sphere,view=[120 30]);
 endfunction
 
 // utility function to build a list for demos 

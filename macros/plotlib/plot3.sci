@@ -69,7 +69,7 @@ function plot3(varargin,varargopt)
   if length(varargin)==0 then
     S=["t=linspace(0,50*%pi,2000)'';";"x=t.*sin(t)/50;";"y=sin(t).*cos(t);";
        "z= t.^2 ./(50*%pi);";
-       "plot3(x,3*y,z/max(z),''r3'',View=[45,60],Axis={[-3,3,-3,3,-3,3],''off''});"];
+       "plot3(x,3*y,z/max(z),''r3'',View=[135,60],Axis={[-3,3,-3,3,-3,3],''off''});"];
     printf("%s\n",S);
     execstr(S);
     return
