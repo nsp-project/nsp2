@@ -21,21 +21,13 @@ function champ3(x,y,z,sx,sy,sz)
   x=matrix(x,1,-1); y=matrix(y,1,-1); z=matrix(z,1,-1); 
   nx=length(x); ny=length(y); nz=length(z); 
   
-  if size(sx)<>[nx,ny,nz] &  size(sx)<>[nx,ny,nz]'  then 
-    printf("%s\n", "sx size "+strcat(string(size(sx)),'x')+" found, "+ ...
-		   strcat(string([nx,ny,nz]),'x')+" expected")
+  // sx,sy,sz: one value for each point of the grid, x varying first
+  n=nx*ny*nz;
+  if size(sx,'*')<>n || size(sy,'*')<>n || size(sz,'*')<>n then 
+    printf("sx, sy and sz should have %d elements\n",n);
     return
   end
-  if size(sy)<>[nx,ny,nz] &  size(sy)<>[nx,ny,nz]' then 
-    printf("%s\n", "sy size "+strcat(string(size(sy)),'x')+" found, "+ ...
-		   strcat(string([nx,ny,nz]),'x')+" expected")
-    return
-  end
-  if size(sz)<>[nx,ny,nz] & size(sz)<>[nx,ny,nz]'  then 
-    printf("%s\n", "sz size "+strcat(string(size(sz)),'x')+" found, "+ ...
-		   strcat(string([nx,ny,nz]),'x')+" expected")
-    return
-  end
+  sx=matrix(sx,n,1); sy=matrix(sy,n,1); sz=matrix(sz,n,1);
 
   //scale factors
   ds=mean([x(2:$)-x(1:$-1), y(2:$)-y(1:$-1), z(2:$)-z(1:$-1)])
@@ -56,5 +48,5 @@ function champ3(x,y,z,sx,sy,sz)
   
   [xx,yy,zz]=spaghetti([xp;xp1],[yp;yp1],[zp;zp1],ds/15)
   clear xp xp1 yp yp1 zp zp1
-  shadesurf2(xx,yy,zz,m=1)
+  shadesurf2(xx,yy,zz,m=1,back_color=-2)
 endfunction

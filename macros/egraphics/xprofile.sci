@@ -54,14 +54,19 @@ function xprofile(x,y,a)
   rect=[min(x),min(y),max(x),max(y)];
   xset('colormap', hotcolormap(10));
   contourf(x,y,a,rect=rect,nv=10);
+  F=get_current_figure(); A=get_current_axes();
   zr=[min(a),max(a)];
   rectx=[rect(1),zr(1),rect(3),zr(2)];
   recty=[zr(1),rect(2),zr(2),rect(4)];
   xtitle('Click to exit')
-  qset=%f;
+  qset=%f; clearq=%t; // forget the clicks made before
   xml=xi; yml=yi; rep=[xi,yi,-1]; i=1; j=1; firsttime=%t;
   while rep(3)==-1 then 
-    rep=xgetmouse()
+    rep=xgetmouse(clearq=clearq); clearq=%f;
+    // stop if the figure was cleared and reused while we were waiting
+    found=%f;
+    for k=1:length(F.children); found = found || A.equal[F.children(k)]; end
+    if ~found then break;end
     xm=rep(1); ym=rep(2); btn=rep(3);
     i=max([1,find(xm>=xs)]); j=max([1,find(ym>=ys)])
     xml=min(max(xm,xi),xl);  yml=min(max(ym,yi),yl);
