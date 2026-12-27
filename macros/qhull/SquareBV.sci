@@ -356,8 +356,8 @@ function [CellArea,V,C]=SquareBV(x,y,toggleplot=%f,rect=[0,1,0,1])
 	    P_ex1 = V(ptVFinite(jndex),:) + Lambda*[dy,-dx];
 	    P_ex2 = V(ptVFinite(jndex),:) + Lambda*[-dy,dx];
 	    // attention a sort XXX 
-	    Dist1 = sort(realsqrt((P_ex1(1)-x(ptP)).^2+(P_ex1(2)-y(ptP)).^2));
-	    Dist2 = sort(realsqrt((P_ex2(1)-x(ptP)).^2+(P_ex2(2)-y(ptP)).^2));
+	    Dist1 = sort(realsqrt((P_ex1(1)-x(ptP)).^2+(P_ex1(2)-y(ptP)).^2),dir='i');
+	    Dist2 = sort(realsqrt((P_ex2(1)-x(ptP)).^2+(P_ex2(2)-y(ptP)).^2),dir='i');
 	    
 	    Direction = [];
 	    if (Dist1(3)-Dist1(2) > 0) && (abs(Dist1(2)-Dist1(1))<Epsilon)

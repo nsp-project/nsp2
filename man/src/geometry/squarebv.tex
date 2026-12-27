@@ -1,0 +1,45 @@
+% -*- mode: latex -*-
+
+\mansection{SquareBV}
+
+\begin{mandesc}
+  \short{SquareBV}{areas of the Voronoi cells bounded by a rectangle}
+\end{mandesc}
+
+% -- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+[A, V, C] = SquareBV(x, y, toggleplot=%f, rect=[0,1,0,1])
+\end{verbatim}
+\end{calling_sequence}
+% -- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{x, y}: vectors of same length, coordinates of points inside the rectangle.
+    \vname{toggleplot}: draw the intermediate steps.
+    \vname{rect}: the rectangle \verb+[xmin,xmax,ymin,ymax]+.
+    \vname{A}: column vector, area of each cell.
+    \vname{V}: vertices of the cells, one per row, including points added
+      outside the rectangle.
+    \vname{C}: cell array, the rows of \verb+V+ which are the vertices of each cell.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+Computes the area of the part of each Voronoi cell of the points
+\verb+(x(i),y(i))+ which lies inside the rectangle. The points must be such
+that \manlink{voronoin}{voronoin} accepts them: at least four, not all on a
+same circle.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    x = [0.2,0.8,0.8,0.2,0.5];
+    y = [0.2,0.2,0.8,0.8,0.5];
+    A = SquareBV(x, y)
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{voronoi}{voronoi}, \manlink{voronoin}{voronoin}, \manlink{polyarea}{polyarea}
+\end{manseealso}

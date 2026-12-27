@@ -135,4 +135,10 @@ if ~shift([1;2;3],-1).equal[[2;3;1]] then pause;end
 if ~shift([1,2,3],3).equal[[1,2,3]] then pause;end 
 m = [1,2,3; 4,5,6; 7,8,9];
 if ~shift(m,1).equal[[7,8,9; 1,2,3; 4,5,6]] then pause;end 
-if ~shift(m,1,2).equal[[3,1,2; 6,4,5; 9,7,8]] then pause;end 
+if ~shift(m,1,2).equal[[3,1,2; 6,4,5; 9,7,8]] then pause;end
+
+// SquareBV: areas of the Voronoi cells inside a square
+//----------
+
+A = SquareBV([0.2,0.8,0.8,0.2,0.5],[0.2,0.2,0.8,0.8,0.5]);
+if norm(A - [0.205;0.205;0.205;0.205;0.18]) > 1.e-10 then pause;end 
