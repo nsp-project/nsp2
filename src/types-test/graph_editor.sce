@@ -359,21 +359,21 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     items=list();
     select kind
      case 'node' then
-      items($+1)=list('New arc from node',%t,list(2,x,y,win));
+      items($+1)=list('New arc from node  (a)',%t,list(2,x,y,win));
       items($+1)=list('Values...',%t,list(10,x,y,win));
       items($+1)=list('Color...',%t,list(11,x,y,win));
       items($+1)=list('Size...',%t,list(13,x,y,win));
-      items($+1)=list('Delete node',%t,list(3,x,y,win));
+      items($+1)=list('Delete node  (Del)',%t,list(3,x,y,win));
      case 'arc' then
       items($+1)=list('Add control point',%t,list(4,x,y,win));
       items($+1)=list('Remove control point',%t,list(5,x,y,win));
       items($+1)=list('Values...',%t,list(10,x,y,win));
       items($+1)=list('Color...',%t,list(11,x,y,win));
       items($+1)=list('Thickness...',%t,list(12,x,y,win));
-      items($+1)=list('Delete arc',%t,list(3,x,y,win));
+      items($+1)=list('Delete arc  (Del)',%t,list(3,x,y,win));
      else
-      items($+1)=list('New node',%t,list(1,x,y,win));
-      items($+1)=list('New arc',%t,list(6,x,y,win));
+      items($+1)=list('New node  (n)',%t,list(1,x,y,win));
+      items($+1)=list('New arc  (a)',%t,list(6,x,y,win));
       items($+1)=list('',%t,list());
       items($+1)=list('Layout...',%t,list(14,x,y,win));
       items($+1)=list('Print graph',%t,list(7,x,y,win));
@@ -520,7 +520,7 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       // used by the keys, which are given without the pointer position
       w=nsp_graphic_widget(win);
       w.set_data[mouse=[x,y]];
-      xinfo('Mouse position is ('+string(x)+','+string(y)+')');
+      xinfo('n: node   a: arc   Del: delete      ('+string(x)+', '+string(y)+')');
     elseif ibut==0 then
       G.select_and_move[[x,y]];
     elseif ibut==2 then
