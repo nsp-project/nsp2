@@ -269,6 +269,6 @@ function main_plot(typeOfPlot,argList,argOpt)
     xgrid();
   end
   if H.iskey['Xlabel'] && H.Xlabel <> "" then xlabel(H.Xlabel);end
-  if H.iskey['Ylabel'] && H.Ylabel <> "" then xlabel(H.Ylabel);end
+  if H.iskey['Ylabel'] && H.Ylabel <> "" then ylabel(H.Ylabel);end
   if H.iskey['Title'] && H.Title <> "" then title(H.Title);end
 endfunction
