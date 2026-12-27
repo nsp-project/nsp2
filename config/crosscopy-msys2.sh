@@ -75,6 +75,14 @@ done
 # compiled schemas (the format does not depend on the platform)
 glib-compile-schemas share/glib-2.0/schemas
 
+# licenses of the msys2 packages: some (qhull for example) must be shipped
+# with the dlls; nsp.iss takes share/ in the windows installer
+cp -R "$M/share/licenses" share/
+cat > share/licenses/README.txt <<EOF
+Licenses of the libraries distributed with nsp, taken from the MSYS2 packages.
+Their sources are available from https://packages.msys2.org
+EOF
+
 # 3. executables needed at run time
 cp -f "$M"/bin/gspawn-win64-helper*.exe bin/
 cp -f "$M"/bin/libgvplugin_{core,dot_layout,neato_layout,pango,rsvg,poppler}-*.dll bin/ 2>/dev/null || true
