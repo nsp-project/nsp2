@@ -78,7 +78,7 @@ static  int color=1;
  * constant, which is fixed heuristically by the following routine
  */
 
-void Epsilon(double *a,int narcs,double *epsilon)
+static void Epsilon(double *a,int narcs,double *epsilon)
 { 
   int i;
   double MAX,MIN;
