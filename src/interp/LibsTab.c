@@ -55,6 +55,8 @@ int nsp_enter_macros(const char *dir_name,int recursive,int compile);
 int nsp_enter_macro(const char *str,int dir);
 static NspSMatrix *LibDirs = NULLSMAT;
 static NspHash* nsp_functions_table = NULLHASH;
+/* set during add_lib to report hidden names */
+static int nsp_warn_hidden = FALSE;
 
 /**
  * nsp_get_libdir:
@@ -74,6 +76,31 @@ const char *nsp_get_libdir(int num)
 }
 
 
+/* warn if macro @str from directory number @dir will hide
+ * a previous definition.
+ */
+
+static void nsp_check_hidden(const char *str,int dir)
+{
+  NspObject *Ob;
+  NspPList *M;
+  if ( nsp_hash_find(nsp_functions_table,str,&Ob) == FAIL) return;
+  if ( IsList(Ob) ) 
+    {
+      Ob = nsp_list_get_element((NspList *) Ob,1);
+      if ( Ob == NULLOBJ ) return;
+    }
+  if ( IsFunction(Ob) )
+    {
+      Sciprintf("Warning: %s from %s hides a builtin function\n",str,LibDirs->S[dir]);
+      return;
+    }
+  M = (NspPList *) Ob;
+  if ( M->dir >= 0 && M->dir != dir ) 
+    Sciprintf("Warning: %s from %s hides the one from %s\n",str,LibDirs->S[dir],
+	      LibDirs->S[M->dir]);
+}
+
 /**
  * nsp_enter_macro:
  * @str: a string 
@@ -90,6 +117,7 @@ static int nsp_enter_macro_unlocked(const char *str,int dir)
   NspPList *loc; 
   if ((loc = NspPListCreate(str,NULL,NULL)) == NULL) return FAIL;
   loc->dir = dir;
+  if ( nsp_warn_hidden == TRUE ) nsp_check_hidden(str,dir);
   return  nsp_hash_enter_multiple(nsp_functions_table,NSP_OBJECT(loc));
 }
 
@@ -855,6 +883,22 @@ int nsp_enter_macros(const char *dir_name,int recursive,int compile)
   int ret;
   g_rec_mutex_lock(&nsp_functions_table_mutex);
   ret = nsp_enter_macros_unlocked(dir_name,recursive,compile);
+  g_rec_mutex_unlock(&nsp_functions_table_mutex);
+  return ret;
+}
+
+/* same as nsp_enter_macros but a warning is printed for each
+ * macro which hides a previous definition (used by add_lib).
+ */
+
+int nsp_enter_macros_check(const char *dir_name,int recursive,int compile)
+{
+  int ret, previous;
+  g_rec_mutex_lock(&nsp_functions_table_mutex);
+  previous = nsp_warn_hidden;
+  nsp_warn_hidden = TRUE;
+  ret = nsp_enter_macros_unlocked(dir_name,recursive,compile);
+  nsp_warn_hidden = previous;
   g_rec_mutex_unlock(&nsp_functions_table_mutex);
   return ret;
 }

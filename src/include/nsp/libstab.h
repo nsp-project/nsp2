@@ -3,6 +3,7 @@
 
 extern const char *nsp_get_libdir(int num);
 extern int nsp_enter_macros(const char *dir_name,int recursive,int compile);
+extern int nsp_enter_macros_check(const char *dir_name,int recursive,int compile);
 extern int nsp_delete_macros(const char *dirname);
 extern NspObject *nsp_find_macro(const char *str);
 extern void nsp_init_macro_table(void);

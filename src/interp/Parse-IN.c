@@ -630,7 +630,7 @@ static int int_add_lib(Stack stack, int rhs, int opt, int lhs)
   nsp_expand_file_with_exec_dir(&stack,dirname,dirname_expanded);
   dir = nsp_absolute_file_name(dirname_expanded);
   /* macros expansions is performed in EnterMacros */
-  if (nsp_enter_macros(dir,recursive,compile) == FAIL ) rep=RET_BUG;
+  if (nsp_enter_macros_check(dir,recursive,compile) == FAIL ) rep=RET_BUG;
   nsp_string_destroy(&dir);
   return rep;
 }
