@@ -187,6 +187,25 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
   end
   // this code is common to surf and surfl 
 
+  function C=scale_colors(C)
+    // remap colors according to the size of the colormap which will be used
+    if options.iskey['colormap'] then
+      ncol=size(options.colormap,1);
+    elseif ~isempty(A.colormap) then
+      ncol=size(A.colormap,1);
+    elseif ~isempty(F.gc.colormap) then
+      ncol=size(F.gc.colormap,1);
+    else
+      ncol=size(xget('colormap'),1);
+    end
+    if max(C)==min(C) then
+      // constant colors: use the middle of the colormap
+      C=(ncol/2)*ones(size(C));
+    else
+      C=ncol*(C-min(C))/(max(C)-min(C));
+    end
+  endfunction
+
   function C=light_colors_non_parametric(X,Y,Z)
     nx=length(X);
     ny=length(Y);
@@ -245,17 +264,21 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
             end
           end
 	end
-	[X,Y,Z]=generate3dPolygons(Xv,Yv,Zv,4,%t);
+	// colors are given on the parameters: here X and Y are the grids u,v
+	Cv=[];
 	if exists('Cfun') then
-	  ok=execstr('[Cv]=Cfun(X,Y);',errcatch = %t);
-	  if ok && size(Cv)==size(X) then
-	    options.colors = Cv;
-	  else
-	    options.delete['colors'];
-	  end
+	  ok=execstr('Cv=Cfun(X,Y);',errcatch = %t);
+	  if ~ok then lasterror();Cv=[];end
+	elseif options.iskey['colors'] then
+	  Cv=options.colors;
+	end
+	if ~isempty(Cv) && and(size(Cv)==size(Xv)) then
+	  [_X,_Y,Cv]=generate3dPolygons(Xv,Yv,scale_colors(Cv),4,%t);
+	  options.colors=Cv;
 	else
 	  options.delete['colors'];
 	end
+	[X,Y,Z]=generate3dPolygons(Xv,Yv,Zv,4,%t);
     end
   else
     // ---------- matrices 
@@ -267,23 +290,7 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
         options.colors=light_colors_parametric(X,Y,Zc);
       end
       if options.iskey['colors'] then
-        // remap colors according to colomap size
-        if options.iskey['colormap'] then
-          ncol=size(options.colormap,1);
-        elseif ~isempty(A.colormap) then
-          ncol=size(A.colormap,1);
-        elseif ~isempty(F.gc.colormap) then
-          ncol=size(F.gc.colormap,1);
-        else
-          ncol=size(xget('colormap'),1);
-        end
-        C=options.colors;
-        if max(C)==min(C) then
-          // constant colors: use the middle of the colormap
-          C=(ncol/2)*ones(size(C));
-        else
-          C=ncol*(C-min(C))/(max(C)-min(C));
-        end
+        C=scale_colors(options.colors);
         [_X,_Y,C]=generate3dPolygons(X,Y,C,4,%t);
         options.colors=C;
       end
