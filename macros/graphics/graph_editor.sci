@@ -5,7 +5,7 @@
 //                    (see graph_demo.sce)
 // graph_editor(G,edit=%f)  only show G, returns immediately
 //
-// buttons Save, Load, Import DOT, Export: above the drawing
+// buttons Save, Load, Import DOT, Export, Layout: above the drawing
 // left button : select and move a node, an arc or an arc control point
 // right button: menu
 // new arc     : click the tail node, then left clicks for the intermediate
@@ -358,23 +358,24 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     graph_run(graph_menu_process,list(list(args(1),0,0,args(2))));
   endfunction
 
-  function button=graph_export_button(win)
-    // a button with a menu which gives the available formats
-    labels=['PDF','SVG','PNG','EPS','DOT'];
-    formats=['pdf','svg','png','eps','dot'];
+  function button=graph_menu_button(win,title,labels,kind,values)
+    // a button with a menu, its entry i calls graph_menu_process with
+    // list(kind,0,0,win,values(i))
     menu=g_menu_new();
     group=g_simple_action_group_new();
     for i=1:size(labels,'*')
-      name=formats(i);
+      name=values(i);
       group.add_action_entries[[name,"",""]];
       action=group.lookup_action[name];
-      action.connect["activate",menu_action,list(19,0,0,win,name)];
-      menu.append_item[g_menu_item_new(labels(i),'ex.'+name)];
+      // DOT files are written by nsp, all the rest needs graphviz
+      action.set_enabled[name == 'dot' && kind == 19 || exists('agread','function')];
+      action.connect["activate",menu_action,list(kind,0,0,win,name)];
+      menu.append_item[g_menu_item_new(labels(i),'bm.'+name)];
     end
     button=gtk_menu_button_new();
-    button.set_label['Export'];
+    button.set_label[title];
     button.set_menu_model[menu];
-    button.insert_action_group["ex",group];
+    button.insert_action_group["bm",group];
   endfunction
 
   function graph_toolbar(win)
@@ -387,6 +388,8 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     for i=1:size(labels,'*')
       button=gtk_button_new(label=labels(i));
       button.set_focus_on_click[%f];
+      // reading a DOT file needs graphviz
+      if kinds(i) == 16 then button.set_sensitive[exists('agread','function')];end
       button.connect["clicked",graph_button,list(kinds(i),win)];
       if gtk_get_major_version() >= 4 then
         bar.append[button];
@@ -394,11 +397,18 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
         bar.pack_start[button,expand=%f,fill=%f,padding=0];
       end
     end
-    button=graph_export_button(win);
-    if gtk_get_major_version() >= 4 then
-      bar.append[button];
-    else
-      bar.pack_start[button,expand=%f,fill=%f,padding=0];
+    engines=['dot','neato','fdp','circo','twopi'];
+    layout=graph_menu_button(win,'Layout',engines,14,engines);
+    layout.set_sensitive[exists('agread','function')];
+    buttons=list(graph_menu_button(win,'Export',['PDF','SVG','PNG','EPS','DOT'],19,
+                                   ['pdf','svg','png','eps','dot']),
+                 layout);
+    for i=1:length(buttons)
+      if gtk_get_major_version() >= 4 then
+        bar.append[buttons(i)];
+      else
+        bar.pack_start[buttons(i),expand=%f,fill=%f,padding=0];
+      end
     end
     if gtk_get_major_version() >= 4 then
       menubox.append[bar];
@@ -430,14 +440,6 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
      else
       items($+1)=list('New node  (n)',%t,list(1,x,y,win));
       items($+1)=list('New arc  (a)',%t,list(6,x,y,win));
-      items($+1)=list('',%t,list());
-      items($+1)=list('Layout...',%t,list(14,x,y,win));
-      items($+1)=list('Print graph',%t,list(7,x,y,win));
-      items($+1)=list('Save as...',%t,list(8,x,y,win));
-      items($+1)=list('Open...',%t,list(9,x,y,win));
-      items($+1)=list('Import DOT...',%t,list(16,x,y,win));
-      items($+1)=list('Export DOT...',%t,list(17,x,y,win));
-      items($+1)=list('Render...',%t,list(18,x,y,win));
       items($+1)=list('',%t,list());
       items($+1)=list('Quit',%t,list(15,x,y,win));
     end
@@ -473,9 +475,6 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
      case 4 then G.add_control[[x,y]];
      case 5 then G.remove_control[[x,y]];
      case 6 then G.new_arc[];
-     case 7 then
-      [n,tail,head,xn,yn]=G.get_graph[];
-      print(n);print(tail);print(head);print(xn);print(yn);
      case 8 then
       fname=xgetfile(save=%t,masks=['nsp graph files';'*.ngraph']);
       if fname <> "" then
@@ -515,10 +514,10 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       c=x_choose(sizes,'Size (factor of the default size)');
       if c>0 then G.set_selected[size=evstr(sizes(c))];end
      case 14 then
-      engines=['dot';'neato';'fdp';'circo';'twopi'];
-      c=x_choose(engines,'Graphviz layout');
-      if c>0 then A=get_figure(win).children(1);
-        graph_layout(G,engines(c),rect=A.frect);end
+      // Layout button, args(5) is the engine
+      A=get_figure(win).children(1);
+      graph_layout(G,args(5),rect=A.frect);
+      get_figure(win).invalidate[];
      case 15 then xdel(win);
      case 16 then
       fname=xgetfile(open=%t,masks=['DOT files';'*.dot']);
@@ -529,18 +528,15 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
           graph_fit(win,H);
         else lasterror(); x_message('Cannot read '+fname);end
       end
-     case {17,18,19} then
-      // 17: DOT file, 18: drawing, 19: format args(5) of the Export button
+     case 19 then
+      // Export button, args(5) is the format
       fname=xgetfile(save=%t);
       if fname <> "" then
-        if args(1) == 19 then
-          words=graph_words(fname,'.');
-          if words($) <> args(5) then fname=fname+'.'+args(5);end
-        end
-        if args(1) == 17 || (args(1) == 19 && args(5) == 'dot') then
+        words=graph_words(fname,'.');
+        if words($) <> args(5) then fname=fname+'.'+args(5);end
+        if args(5) == 'dot' then
           ok=execstr('graph_export_dot(G,fname)',errcatch=%t);
         else
-          if isempty(strindex(fname,'.')) then fname=fname+'.pdf';end
           ok=execstr('graph_render(G,fname)',errcatch=%t);
         end
         if ~ok then x_message(['Cannot write '+fname;lasterror()]);end
@@ -675,6 +671,6 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     w.connect["key_press_event",graph_key_gtk3,list(win)];
   end
   gtk_main();
-  // the edited graph, it can differ from the initial one (Open...)
+  // the edited graph, it can differ from the initial one (Load)
   G=w.get_data['graph'];
 endfunction
