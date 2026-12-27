@@ -273,7 +273,12 @@ function main_surf(typeOfPlot,argList,argOpt,uselight = %f,mesh_only = %f)
           ncol=size(xget('colormap'),1);
         end
         C=options.colors;
-        C=ncol*(C-min(C))/(max(C)-min(C));
+        if max(C)==min(C) then
+          // constant colors: use the middle of the colormap
+          C=(ncol/2)*ones(size(C));
+        else
+          C=ncol*(C-min(C))/(max(C)-min(C));
+        end
         [_X,_Y,C]=generate3dPolygons(X,Y,C,4,%t);
         options.colors=C;
       end
