@@ -29,10 +29,10 @@
     \vname{opengl}: boolean, \verb!%t! to draw with OpenGL. It is ignored when
     \verb!cairo=%t!. Without OpenGL support a message is printed and the
     window is drawn with Cairo.
-    \vname{file}: string, name of the PostScript or Xfig file to write. It is
-    required after \verb!driver('Pos')! or \verb!driver('Fig')!, and the other
-    parameters are then of no use for the window, as none is opened. The file
-    is closed by \verb!xend()!; see \manlink{driver}{driver}.
+    \vname{file}: string, name of the file to write. It is
+    required after \verb!driver('Pos')! or \verb!driver('Fig')!; no window is
+    then opened, and only \verb!dim! is used with \verb!'Pos'!. The file
+    is written by \verb!xend()!; see \manlink{driver}{driver}.
   \end{varlist}
 \end{parameters}
 

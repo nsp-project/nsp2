@@ -863,12 +863,13 @@ static void delete_window(BCG *dd,int intnum)
     }
   /* destroy top level window if it is not shared by other graphics  */
   top_count = window_list_search_toplevel(winxgc->private->window);
-  if ( top_count <= 1)
+  if ( winxgc->private->window == NULL)
     {
-      if ( winxgc->private->window != NULL)
-	{
-	  nsp_widget_destroy(winxgc->private->window);
-	}
+      /* context without window: no widget to destroy */
+    }
+  else if ( top_count <= 1)
+    {
+      nsp_widget_destroy(winxgc->private->window);
     }
   else
     {

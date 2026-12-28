@@ -865,14 +865,23 @@ int nsp_cairo_draw_to_file(const char *fname,const char *driver,BCG *Xgc,int col
       return FAIL;
     }
   if ( surface == NULL) return FAIL;
+  if ( cairo_surface_status (surface) != CAIRO_STATUS_SUCCESS )
+    {
+      /* for example the file cannot be created */
+      cairo_surface_destroy (surface);
+      return FAIL;
+    }
   cr = cairo_create (surface);
   if ( cr == NULL) return FAIL;
   rep = nsp_cairo_draw_to_cr(cr,Xgc,colored,option,figure_bg_draw,Xgc->CWindowWidth,Xgc->CWindowHeight);
   cairo_show_page (cr);
   if ( strcmp(driver,"cairo-png")==0 )
     {
-      cairo_surface_write_to_png (surface,fname);
+      if ( cairo_surface_write_to_png (surface,fname) != CAIRO_STATUS_SUCCESS )
+	rep = FAIL;
     }
+  /* write the file now, even if references are still held on cr */
+  cairo_surface_finish (surface);
   cairo_destroy (cr);
   cairo_surface_destroy (surface);
   return rep;

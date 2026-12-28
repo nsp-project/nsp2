@@ -129,7 +129,9 @@ static NspFigure *nsp_initgraphic(const char *string,GtkWidget *win,GtkWidget *b
 #endif
   NewXgc->actions = &nsp_gc_actions;
 
-  start_sci_gtk(); /* be sure that gtk is started */
+  /* a context which draws on a given cairo_t needs no display */
+  if ( ! (string != NULL && string[0] != '\0' && data != NULL ))
+    start_sci_gtk(); /* be sure that gtk is started */
 
   NewXgc->CurLineWidth=0;
   NewXgc->CurPattern=0;
@@ -225,7 +227,8 @@ static NspFigure *nsp_initgraphic(const char *string,GtkWidget *win,GtkWidget *b
   NewXgc->figure = Fig;
   nsp_set_current_figure(Fig);
   nsp_set_win_counter(WinNum);
-  gdk_display_sync(gdk_display_get_default());
+  if ( gdk_display_get_default() != NULL )
+    gdk_display_sync(gdk_display_get_default());
   return Fig;
 }
 

@@ -2603,7 +2603,73 @@ typedef enum { X11_driver, Win_driver, Gtk_driver,  Pos_driver , Fig_driver, Rec
 static const char *drivers_name[]={ "Gtk", "Win", "X11", "Pos", "Fig", "Rec" , NULL };
 static int drivers_id[]={ Gtk_driver, Win_driver, X11_driver,  Pos_driver , Fig_driver, Rec_driver};
 static int nsp_current_driver = 0;
+/* index of "Pos" in drivers_name */
+#define Pos_driver_name 3
 static BCG *nsp_current_bcg= NULL ;
+
+/* driver('Pos'): graphics are recorded in a context without window and
+ * drawn with cairo in a file by xend().
+ */
+extern int nsp_cairo_draw_to_file(const char *fname,const char *driver,BCG *Xgc,int colored,
+				  int figure_bg_draw,char option);
+static int nsp_file_driver = FALSE;
+static char *nsp_file_name = NULL;
+static int nsp_file_win = -1;
+static cairo_t *nsp_file_cr = NULL;
+
+static const char *nsp_file_format(const char *fname)
+{
+  const char *suffix = strrchr(fname,'.');
+  if ( suffix != NULL )
+    {
+      if ( strcmp(suffix,".pdf") == 0 ) return "cairo-pdf";
+      if ( strcmp(suffix,".svg") == 0 ) return "cairo-svg";
+      if ( strcmp(suffix,".png") == 0 ) return "cairo-png";
+    }
+  return "cairo-ps";
+}
+
+/* write the pending file, if any, and delete its graphic context */
+
+static int nsp_gfile_close(void)
+{
+  BCG *Xgc;
+  int rep = OK;
+  if ( nsp_file_name == NULL ) return OK;
+  if ((Xgc = window_list_search(nsp_file_win)) != NULL)
+    {
+      rep = nsp_cairo_draw_to_file(nsp_file_name,nsp_file_format(nsp_file_name),Xgc,1,TRUE,'k');
+      Xgc->actions->destroy(Xgc);
+    }
+  cairo_destroy(nsp_file_cr);
+  nsp_file_cr = NULL;
+  FREE(nsp_file_name);
+  nsp_file_name = NULL;
+  nsp_file_win = -1;
+  return rep;
+}
+
+static int nsp_gfile_open(const char *fname,int *wdim)
+{
+  int v1 = -1;
+  BCG *Xgc;
+  cairo_surface_t *surface;
+  cairo_t *cr;
+  nsp_gfile_close();
+  if ((nsp_file_name = nsp_string_copy(fname)) == NULL) return FAIL;
+  /* drawing is only done by nsp_gfile_close: a dummy surface is enough here */
+  surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32,1,1);
+  cr = nsp_file_cr = cairo_create(surface);
+  cairo_surface_destroy(surface);
+  if ( Cairo_gengine.initgraphic("void",&v1,NULL,NULL,NULL,NULL,'k',cr,NULL) == NULL)
+    return FAIL;
+  Xgc = window_list_get_first();
+  /* there is no window to give the size of the drawing */
+  Xgc->CWindowWidth = (wdim) ? wdim[0] : 600;
+  Xgc->CWindowHeight = (wdim) ? wdim[1] : 400;
+  nsp_file_win = Xgc->CurWindow;
+  return OK;
+}
 
 static int int_driver(Stack stack, int rhs, int opt, int lhs)
 {
@@ -2627,6 +2693,11 @@ static int int_driver(Stack stack, int rhs, int opt, int lhs)
 		   NspFname(stack));
 	}
       nsp_current_driver = rep;
+      if ( rep != Pos_driver_name )
+	{
+	  nsp_gfile_close();
+	  nsp_file_driver = FALSE;
+	}
       switch ( rep )
 	{
 	case X11_driver:
@@ -2635,9 +2706,8 @@ static int int_driver(Stack stack, int rhs, int opt, int lhs)
 	case Rec_driver:
 	  nsp_current_bcg = NULL;break;
 	case  Pos_driver:
-	  nsp_current_bcg = &ScilabGCPos ;
-	  ScilabGCPos.graphic_engine = &Pos_gengine;
-	  /* XXX : attention il faut initialiser */
+	  nsp_current_bcg = NULL;
+	  nsp_file_driver = TRUE;
 	  break;
 	case  Fig_driver:
 	  nsp_current_bcg = &ScilabGCXfig ;
@@ -3667,6 +3737,15 @@ static int int_xend_new(Stack stack, int rhs, int opt, int lhs)
 {
   BCG *Xgc;
   CheckRhs(-1,0);
+  if ( nsp_file_driver )
+    {
+      if ( nsp_gfile_close() == FAIL )
+	{
+	  Scierror("%s: cannot write the graphic file\n",NspFname(stack));
+	  return RET_BUG;
+	}
+      return 0;
+    }
   Xgc=nsp_check_graphic_context();
   Xgc->graphic_engine->xend(Xgc);
   return 0;
@@ -4304,12 +4383,27 @@ static int int_xinit(Stack stack, int rhs, int opt, int lhs)
       return RET_BUG;
     }
 
-  if ( nsp_current_bcg != NULL)
+  if ( nsp_file_driver )
     {
-      /* Postscript or Fig */
       if ( file == NULL )
 	{
-	  Scierror("%s: optional argument file is required with the Pos and Fig drivers\n",NspFname(stack));
+	  Scierror("%s: optional argument file is required with the Pos driver\n",NspFname(stack));
+	  return RET_BUG;
+	}
+      if ( nsp_gfile_open(file,(wdim) ? (int*) wdim->R: NULL) == FAIL )
+	{
+	  Scierror("%s: cannot create a graphic context\n",NspFname(stack));
+	  return RET_BUG;
+	}
+      return 0;
+    }
+
+  if ( nsp_current_bcg != NULL)
+    {
+      /* Fig */
+      if ( file == NULL )
+	{
+	  Scierror("%s: optional argument file is required with the Fig driver\n",NspFname(stack));
 	  return RET_BUG;
 	}
       nsp_current_bcg->graphic_engine->initgraphic(file,&v1,
