@@ -71,6 +71,10 @@ endfunction
 
 function str=scicos_mgetl(fname)
   F=fopen(fname,mode="r");
-  str=F.get_smatrix[];
+  ierr=execstr('str=F.get_smatrix[]',errcatch=%t)
+  if ~ierr then
+    str=[]
+    lasterror()
+  end
   F.close[];
 endfunction
