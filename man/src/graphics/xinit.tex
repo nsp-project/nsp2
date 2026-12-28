@@ -1,0 +1,68 @@
+% -*- mode: latex -*-
+\mansection{xinit}
+\begin{mandesc}
+  \short{xinit}{create a new graphic window}\\
+\end{mandesc}
+%-- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+  xinit(name=str, dim=[w,h], popup_dim=[pw,ph], popup_pos=[x,y],
+        viewport_pos=[vx,vy], cairo=%t|%f, opengl=%t|%f)
+  xinit(file=fname)   // with driver('Pos') or driver('Fig')
+\end{verbatim}
+\end{calling_sequence}
+%-- Parameters
+\begin{parameters}
+  All the parameters are optional and must be given by name.
+  \begin{varlist}
+    \vname{name}: string, title of the window. The default is
+    \verb!Graphic Window n!, where \verb!n! is the window number.
+    \vname{dim}: \verb![width,height]!, size in pixels of the drawing area.
+    The default is \verb![600,400]!, or \verb!popup_dim! when it is given.
+    \vname{popup_dim}: \verb![width,height]!, size in pixels of the visible
+    part of the drawing area.
+    \vname{popup_pos}: \verb![x,y]!, position of the window on the screen.
+    It is ignored when nsp is built with GTK4, which cannot move windows.
+    \vname{viewport_pos}: \verb![x,y]!, initial position of the visible part
+    in the drawing area.
+    \vname{cairo}: boolean, \verb!%t! to draw with Cairo.
+    \vname{opengl}: boolean, \verb!%t! to draw with OpenGL. It is ignored when
+    \verb!cairo=%t!. Without OpenGL support a message is printed and the
+    window is drawn with Cairo.
+    \vname{file}: string, name of the PostScript or Xfig file to write. It is
+    required after \verb!driver('Pos')! or \verb!driver('Fig')!, and the other
+    parameters are then of no use for the window, as none is opened. The file
+    is closed by \verb!xend()!; see \manlink{driver}{driver}.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+  The function \verb!xinit! opens a new graphic window, which becomes the
+  current one. Its number follows the numbers already used and is given by
+  \verb!xget('window')!; to create or select a window with a given number
+  use \verb!xset('window',n)!. It is not necessary to call \verb!xinit!
+  before drawing, as a window is opened by the first graphic command when
+  there is none.
+
+  When \verb!popup_dim! is not given, the drawing follows the size of the
+  window. When it is given, the drawing keeps the size \verb!dim! and
+  scrollbars are used to move the visible part.
+\end{mandescription}
+
+%--example
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    xinit();
+    plot2d(1:10,(1:10).^2);
+
+    // a large drawing seen through a smaller window
+    xinit(name='large drawing',dim=[1200,900],popup_dim=[600,400]);
+    plot2d(1:10,(1:10).^2);
+  \end{mintednsp}
+\end{examples}
+
+%-- see also
+\begin{manseealso}
+  \manlink{xselect}{xselect} \manlink{xclear}{xclear} \manlink{xdel}{xdel}
+  \manlink{winsid}{winsid} \manlink{xexport}{xexport} \manlink{driver}{driver}
+\end{manseealso}

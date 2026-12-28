@@ -1,0 +1,67 @@
+% -*- mode: latex -*-
+\mansection{driver}
+\begin{mandesc}
+  \short{driver}{select the graphic driver}\\
+  \short{xend}{close the file written by a graphic driver}\\
+\end{mandesc}
+%-- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+  driver(name)
+  name=driver()
+  xend()
+\end{verbatim}
+\end{calling_sequence}
+%-- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{name}: a string, \verb!'Gtk'! (graphic windows, the default),
+    \verb!'Pos'! (PostScript file) or \verb!'Fig'! (Xfig file). \verb!'X11'!
+    and \verb!'Win'! are the same as \verb!'Gtk'!.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+  \verb!driver(name)! selects where the next graphic commands draw, and
+  \verb!driver()! returns the name of the current driver.
+
+  With \verb!'Pos'! or \verb!'Fig'!, the file is opened by
+  \verb!xinit(file=fname)!, which must be called before any drawing. It is
+  closed by \verb!xend()! or by the next \verb!xinit!. Then
+  \verb!driver('Gtk')! goes back to the graphic windows. On a graphic window
+  \verb!xend()! does nothing.
+
+  With the \verb!'Pos'! driver, the optional argument \verb!mode! of
+  \verb!xinit! adds a PostScript header: \verb!'d'! (drawing size),
+  \verb!'k'! (larger drawing), \verb!'l'! (landscape page) or \verb!'p'!
+  (portrait page). Without it the file has no header and is not a complete
+  PostScript document.
+
+  \paragraph{Warning}
+  These two file drivers are old and their output cannot be used as it is in
+  this version: the PostScript drawing is entirely black, and \verb!fig2dev!
+  rejects the Xfig file because the color definitions are not at its top.
+  To write a graphic in a file, draw it in a window and use
+  \manlink{xexport}{xexport}.
+\end{mandescription}
+
+%--example
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    // recommended way to get a file
+    plot2d(1:10,(1:10).^2);
+    xexport(xget('window'),'square.ps');
+
+    // the same with the PostScript driver
+    driver('Pos');
+    xinit(file='square.eps',mode='k');
+    plot2d(1:10,(1:10).^2);
+    xend();
+    driver('Gtk');
+  \end{mintednsp}
+\end{examples}
+
+%-- see also
+\begin{manseealso}
+  \manlink{xinit}{xinit} \manlink{xexport}{xexport}
+\end{manseealso}
