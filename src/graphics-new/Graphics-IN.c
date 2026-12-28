@@ -2635,7 +2635,21 @@ static int nsp_gfile_close(void)
   if ( nsp_file_name == NULL ) return OK;
   if ((Xgc = window_list_search(nsp_file_win)) != NULL)
     {
-      rep = nsp_cairo_draw_to_file(nsp_file_name,nsp_file_format(nsp_file_name),Xgc,1,TRUE,'k');
+      const char *suffix = strrchr(nsp_file_name,'.');
+      if ( suffix != NULL && strcmp(suffix,".tikz") == 0 )
+	{
+	  /* the TikZ driver writes on stdout when it cannot open the file */
+	  FILE *fd = fopen(nsp_file_name,"w");
+	  if ( fd == NULL )
+	    rep = FAIL;
+	  else
+	    {
+	      fclose(fd);
+	      nsp_gr_export(nsp_file_name,nsp_file_win,-1,"Tikz",'k',TRUE);
+	    }
+	}
+      else
+	rep = nsp_cairo_draw_to_file(nsp_file_name,nsp_file_format(nsp_file_name),Xgc,1,TRUE,'k');
       Xgc->actions->destroy(Xgc);
     }
   cairo_destroy(nsp_file_cr);
