@@ -9,7 +9,7 @@
 \begin{verbatim}
   xinit(name=str, dim=[w,h], popup_dim=[pw,ph], popup_pos=[x,y],
         viewport_pos=[vx,vy], cairo=%t|%f, opengl=%t|%f)
-  xinit(file=fname, dim=[w,h])
+  xinit(file=fname, dim=[w,h], figure_background=%t|%f)
   xend()
 \end{verbatim}
 \end{calling_sequence}
@@ -32,7 +32,11 @@
     \verb!cairo=%t!. Without OpenGL support a message is printed and the
     window is drawn with Cairo.
     \vname{file}: string, name of a file to draw in instead of a window. The
-    only other parameter then used is \verb!dim!.
+    only other parameters then used are \verb!dim! and
+    \verb!figure_background!.
+    \vname{figure_background}: boolean, \verb!%f! to leave the background of a
+    file transparent. The default is \verb!%t!. A TikZ picture never has
+    a background.
   \end{varlist}
 \end{parameters}
 

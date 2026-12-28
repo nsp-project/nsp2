@@ -2613,6 +2613,7 @@ extern int nsp_cairo_draw_to_file(const char *fname,const char *driver,BCG *Xgc,
 static char *nsp_file_name = NULL;
 static int nsp_file_win = -1;
 static cairo_t *nsp_file_cr = NULL;
+static int nsp_file_background = TRUE; /* draw the figure background */
 
 static const char *nsp_file_format(const char *fname)
 {
@@ -2645,11 +2646,11 @@ static int nsp_gfile_close(void)
 	  else
 	    {
 	      fclose(fd);
-	      nsp_gr_export(nsp_file_name,nsp_file_win,-1,"Tikz",'k',TRUE);
+	      nsp_gr_export(nsp_file_name,nsp_file_win,-1,"Tikz",'k',nsp_file_background);
 	    }
 	}
       else
-	rep = nsp_cairo_draw_to_file(nsp_file_name,nsp_file_format(nsp_file_name),Xgc,1,TRUE,'k');
+	rep = nsp_cairo_draw_to_file(nsp_file_name,nsp_file_format(nsp_file_name),Xgc,1,nsp_file_background,'k');
       Xgc->actions->destroy(Xgc);
     }
   cairo_destroy(nsp_file_cr);
@@ -2660,7 +2661,7 @@ static int nsp_gfile_close(void)
   return rep;
 }
 
-static int nsp_gfile_open(const char *fname,int *wdim)
+static int nsp_gfile_open(const char *fname,int *wdim,int figure_background)
 {
   int v1 = -1;
   BCG *Xgc;
@@ -2668,6 +2669,7 @@ static int nsp_gfile_open(const char *fname,int *wdim)
   cairo_t *cr;
   nsp_gfile_close();
   if ((nsp_file_name = nsp_string_copy(fname)) == NULL) return FAIL;
+  nsp_file_background = figure_background;
   /* drawing is only done by nsp_gfile_close: a dummy surface is enough here */
   surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32,1,1);
   cr = nsp_file_cr = cairo_create(surface);
@@ -4336,7 +4338,7 @@ static void xget_default_colormap(double *val,int color_id)
 static int int_xinit(Stack stack, int rhs, int opt, int lhs)
 {
   BCG *Xgc;
-  int v1=-1,opengl=FALSE,cairo=FALSE;
+  int v1=-1,opengl=FALSE,cairo=FALSE,figure_background=TRUE;
   NspMatrix *wdim=NULL,*wpdim=NULL,*viewport=NULL,*wpos=NULL;
   char *name=NULL, *file=NULL, *mode = NULL;
   const char *Table[] = {"d", "l", "n", "p", "k", NULL};
@@ -4345,6 +4347,7 @@ static int int_xinit(Stack stack, int rhs, int opt, int lhs)
 
   nsp_option opts[] ={{ "cairo",s_bool,NULLOBJ,-1},
 		      { "dim",mat_int,NULLOBJ,-1},
+		      { "figure_background",s_bool,NULLOBJ,-1},
 		      { "file",string,NULLOBJ,-1},
 		      { "mode",string,NULLOBJ,-1},
 		      { "name",string,NULLOBJ,-1},
@@ -4354,7 +4357,7 @@ static int int_xinit(Stack stack, int rhs, int opt, int lhs)
 		      { "viewport_pos",realmat,NULLOBJ,-1},
 		      { NULL,t_end,NULLOBJ,-1}};
 
-  if ( GetArgs(stack,rhs,opt,T,&opts,&cairo,&wdim,&file,&mode,&name,
+  if ( GetArgs(stack,rhs,opt,T,&opts,&cairo,&wdim,&figure_background,&file,&mode,&name,
 	       &opengl,&wpdim,&wpos,&viewport) == FAIL) return RET_BUG;
 
   if ( mode != NULL)
@@ -4393,7 +4396,7 @@ static int int_xinit(Stack stack, int rhs, int opt, int lhs)
   if ( file != NULL && nsp_current_bcg == NULL )
     {
       /* draw in a file, without window */
-      if ( nsp_gfile_open(file,(wdim) ? (int*) wdim->R: NULL) == FAIL )
+      if ( nsp_gfile_open(file,(wdim) ? (int*) wdim->R: NULL,figure_background) == FAIL )
 	{
 	  Scierror("%s: cannot create a graphic context\n",NspFname(stack));
 	  return RET_BUG;
