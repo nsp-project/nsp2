@@ -219,11 +219,14 @@ static void xset_windowpos(BCG *Xgc,int x, int y)
 static int prec_fact =10;
 static int def_width =600;
 static int def_height =424;
+/* size of the current picture: set by initgraphic */
+static int cur_width =600;
+static int cur_height =424;
 
 static void xget_windowdim(BCG *Xgc,int *x, int *y)
 {
-  *x= def_width*prec_fact;
-  *y= def_height*prec_fact;
+  *x= cur_width*prec_fact;
+  *y= cur_height*prec_fact;
 }
 
 /** To change the window dimensions : do Nothing in Postscript  **/
@@ -236,8 +239,8 @@ static void xset_windowdim(BCG *Xgc,int x, int y)
 
 static void xget_popupdim(BCG *Xgc,int *x, int *y)
 {
-  *x= def_width*prec_fact;
-  *y= def_height*prec_fact;
+  *x= cur_width*prec_fact;
+  *y= cur_height*prec_fact;
 }
 
 /** To change the popup window size  **/
@@ -1404,7 +1407,6 @@ static void drawpolymark( BCG *Xgc, double *vx, double *vy,int n)
 static void *initgraphic(const char *string, int *num,int *wdim,int *wpdim,
 			 double *viewport_pos,int *wpos,char mode,void *data,void *f)
 {
-  int x[2];
   char string1[256];
   static int EntryCounter = 0;
   int fnum;
@@ -1447,21 +1449,15 @@ static void *initgraphic(const char *string, int *num,int *wdim,int *wpdim,
   Xgc->CurColorStatus = -1;  /* to be sure that next will initialize */
   Xgc->CurPixmapStatus = -1; /* to be sure that next will initialize */
 
-  if ( wdim != 0)
-    {
-      x[0]=wdim[0]*prec_fact;x[1]=wdim[1]*prec_fact;
-    }
-  else
-    {
-      xget_windowdim(Xgc,x,x+1);
-    }
+  cur_width = (wdim != NULL) ? wdim[0] : def_width;
+  cur_height = (wdim != NULL) ? wdim[1] : def_height;
 
   FPRINTF((file,"%% -*- Mode: LaTeX -*- \n"));
   clip_scope_open = 0;
   tikz_colors_n = 0;
   FPRINTF((file,"\\providecommand{\\nsplw}{0.1mm} %% default line width, see periTikz.c\n"));
   FPRINTF((file,"\\begin{tikzpicture} %%(%d,%d)(0,0)\n",
-	   def_width*prec_fact,  def_height*prec_fact));
+	   cur_width*prec_fact,  cur_height*prec_fact));
 
   Xgc->graphic_engine->scale->initialize_gc(Xgc);
   Xgc->scales = NULL;
