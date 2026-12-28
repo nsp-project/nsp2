@@ -854,7 +854,10 @@ int nsp_cairo_draw_to_file(const char *fname,const char *driver,BCG *Xgc,int col
     }
   else if ( strcmp(driver,"cairo-ps")==0 )
     {
+      size_t n = strlen(fname);
       surface = cairo_ps_surface_create (fname,width, height );
+      if ( n >= 4 && strcmp(fname+n-4,".eps") == 0 )
+	cairo_ps_surface_set_eps (surface, TRUE);
     }
   else if ( strcmp(driver,"cairo-png")==0 )
     {
