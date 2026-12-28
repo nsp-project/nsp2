@@ -2603,16 +2603,13 @@ typedef enum { X11_driver, Win_driver, Gtk_driver,  Pos_driver , Fig_driver, Rec
 static const char *drivers_name[]={ "Gtk", "Win", "X11", "Pos", "Fig", "Rec" , NULL };
 static int drivers_id[]={ Gtk_driver, Win_driver, X11_driver,  Pos_driver , Fig_driver, Rec_driver};
 static int nsp_current_driver = 0;
-/* index of "Pos" in drivers_name */
-#define Pos_driver_name 3
 static BCG *nsp_current_bcg= NULL ;
 
-/* driver('Pos'): graphics are recorded in a context without window and
- * drawn with cairo in a file by xend().
+/* xinit(file=): graphics are recorded in a context without window and
+ * drawn with cairo in the file by xend().
  */
 extern int nsp_cairo_draw_to_file(const char *fname,const char *driver,BCG *Xgc,int colored,
 				  int figure_bg_draw,char option);
-static int nsp_file_driver = FALSE;
 static char *nsp_file_name = NULL;
 static int nsp_file_win = -1;
 static cairo_t *nsp_file_cr = NULL;
@@ -2693,11 +2690,7 @@ static int int_driver(Stack stack, int rhs, int opt, int lhs)
 		   NspFname(stack));
 	}
       nsp_current_driver = rep;
-      if ( rep != Pos_driver_name )
-	{
-	  nsp_gfile_close();
-	  nsp_file_driver = FALSE;
-	}
+      nsp_gfile_close(); /* for scripts which end a file with driver('Gtk') */
       switch ( rep )
 	{
 	case X11_driver:
@@ -2706,8 +2699,8 @@ static int int_driver(Stack stack, int rhs, int opt, int lhs)
 	case Rec_driver:
 	  nsp_current_bcg = NULL;break;
 	case  Pos_driver:
+	  /* xinit(file=) is enough to draw in a file */
 	  nsp_current_bcg = NULL;
-	  nsp_file_driver = TRUE;
 	  break;
 	case  Fig_driver:
 	  nsp_current_bcg = &ScilabGCXfig ;
@@ -3737,7 +3730,7 @@ static int int_xend_new(Stack stack, int rhs, int opt, int lhs)
 {
   BCG *Xgc;
   CheckRhs(-1,0);
-  if ( nsp_file_driver )
+  if ( nsp_file_name != NULL )
     {
       if ( nsp_gfile_close() == FAIL )
 	{
@@ -4383,13 +4376,9 @@ static int int_xinit(Stack stack, int rhs, int opt, int lhs)
       return RET_BUG;
     }
 
-  if ( nsp_file_driver )
+  if ( file != NULL && nsp_current_bcg == NULL )
     {
-      if ( file == NULL )
-	{
-	  Scierror("%s: optional argument file is required with the Pos driver\n",NspFname(stack));
-	  return RET_BUG;
-	}
+      /* draw in a file, without window */
       if ( nsp_gfile_open(file,(wdim) ? (int*) wdim->R: NULL) == FAIL )
 	{
 	  Scierror("%s: cannot create a graphic context\n",NspFname(stack));
@@ -4435,7 +4424,7 @@ static int int_xinit(Stack stack, int rhs, int opt, int lhs)
 	  Sciprintf("No cairo support in this version\n");
 #endif
 	}
-      initg(file,&v1,
+      initg(NULL,&v1,
 	    (wdim) ? (int*)wdim->R: NULL ,
 	    (wpdim) ? (int*)wpdim->R: NULL,
 	    (viewport) ? viewport->R : NULL,

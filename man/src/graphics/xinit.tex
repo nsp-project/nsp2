@@ -1,14 +1,16 @@
 % -*- mode: latex -*-
 \mansection{xinit}
 \begin{mandesc}
-  \short{xinit}{create a new graphic window}\\
+  \short{xinit}{create a new graphic window or graphic file}\\
+  \short{xend}{write the graphic file}\\
 \end{mandesc}
 %-- Calling sequence section
 \begin{calling_sequence}
 \begin{verbatim}
   xinit(name=str, dim=[w,h], popup_dim=[pw,ph], popup_pos=[x,y],
         viewport_pos=[vx,vy], cairo=%t|%f, opengl=%t|%f)
-  xinit(file=fname)   // with driver('Pos') or driver('Fig')
+  xinit(file=fname, dim=[w,h])
+  xend()
 \end{verbatim}
 \end{calling_sequence}
 %-- Parameters
@@ -29,10 +31,8 @@
     \vname{opengl}: boolean, \verb!%t! to draw with OpenGL. It is ignored when
     \verb!cairo=%t!. Without OpenGL support a message is printed and the
     window is drawn with Cairo.
-    \vname{file}: string, name of the file to write. It is
-    required after \verb!driver('Pos')! or \verb!driver('Fig')!; no window is
-    then opened, and only \verb!dim! is used with \verb!'Pos'!. The file
-    is written by \verb!xend()!; see \manlink{driver}{driver}.
+    \vname{file}: string, name of a file to draw in instead of a window. The
+    only other parameter then used is \verb!dim!.
   \end{varlist}
 \end{parameters}
 
@@ -47,6 +47,14 @@
   When \verb!popup_dim! is not given, the drawing follows the size of the
   window. When it is given, the drawing keeps the size \verb!dim! and
   scrollbars are used to move the visible part.
+
+  \paragraph{Drawing in a file}
+  With \verb!file=fname!, no window is opened, so that no display is needed.
+  The graphic commands which follow build the figure, and it is written by
+  \verb!xend()!, or by the next \verb!xinit(file=...)!; nothing is written
+  if nsp is left before. The format is given by the suffix of the file name:
+  \verb!.pdf!, \verb!.svg!, \verb!.png!, and PostScript otherwise. Without
+  such a file \verb!xend()! does nothing on a graphic window.
 \end{mandescription}
 
 %--example
@@ -58,6 +66,11 @@
     // a large drawing seen through a smaller window
     xinit(name='large drawing',dim=[1200,900],popup_dim=[600,400]);
     plot2d(1:10,(1:10).^2);
+
+    // a file, without window
+    xinit(file='square.pdf');
+    plot2d(1:10,(1:10).^2);
+    xend();
   \end{mintednsp}
 \end{examples}
 

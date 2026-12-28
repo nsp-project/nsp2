@@ -2,39 +2,27 @@
 \mansection{driver}
 \begin{mandesc}
   \short{driver}{select the graphic driver}\\
-  \short{xend}{write the file of a graphic driver}\\
 \end{mandesc}
 %-- Calling sequence section
 \begin{calling_sequence}
 \begin{verbatim}
   driver(name)
   name=driver()
-  xend()
 \end{verbatim}
 \end{calling_sequence}
 %-- Parameters
 \begin{parameters}
   \begin{varlist}
-    \vname{name}: a string, \verb!'Gtk'! (graphic windows, the default),
-    \verb!'Pos'! (file, without window) or \verb!'Fig'! (Xfig file). \verb!'X11'!
-    and \verb!'Win'! are the same as \verb!'Gtk'!.
+    \vname{name}: a string, \verb!'Gtk'! (the default), \verb!'Pos'! or
+    \verb!'Fig'!. \verb!'X11'! and \verb!'Win'! are the same as \verb!'Gtk'!.
   \end{varlist}
 \end{parameters}
 
 \begin{mandescription}
-  \verb!driver(name)! selects where the next graphic commands draw, and
-  \verb!driver()! returns the name of the current driver.
-
-  With \verb!'Pos'!, drawings are written in a file without opening a graphic
-  window, so that no display is needed. The file is chosen by
-  \verb!xinit(file=fname)!, which must be called before any drawing; the
-  optional argument \verb!dim=[width,height]! gives the size of the drawing
-  (\verb![600,400]! by default). The graphic commands which follow build the
-  figure, and it is written by \verb!xend()!, or by the next
-  \verb!xinit(file=...)! or \verb!driver! call. The format is given by the
-  suffix of the file name: \verb!.pdf!, \verb!.svg!, \verb!.png!, and
-  PostScript otherwise. Then \verb!driver('Gtk')! goes back to the graphic
-  windows. On a graphic window \verb!xend()! does nothing.
+  This function is kept for old scripts. To draw in a file, use
+  \verb!xinit(file=fname)! and \verb!xend()! (see \manlink{xinit}{xinit}):
+  \verb!driver('Pos')! is no longer needed. A call to \verb!driver(name)!
+  writes the pending file, if any.
 
   \paragraph{Warning}
   The \verb!'Fig'! driver is old and its output cannot be used as it is in
@@ -42,17 +30,6 @@
   definitions are not at its top. Use \manlink{xexport}{xexport} to get an
   Xfig file.
 \end{mandescription}
-
-%--example
-\begin{examples}
-  \begin{mintednsp}{nsp}
-    driver('Pos');
-    xinit(file='square.pdf');
-    plot2d(1:10,(1:10).^2);
-    xend();
-    driver('Gtk');
-  \end{mintednsp}
-\end{examples}
 
 %-- see also
 \begin{manseealso}
