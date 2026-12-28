@@ -4307,12 +4307,19 @@ static int int_xinit(Stack stack, int rhs, int opt, int lhs)
   if ( nsp_current_bcg != NULL)
     {
       /* Postscript or Fig */
+      if ( file == NULL )
+	{
+	  Scierror("%s: optional argument file is required with the Pos and Fig drivers\n",NspFname(stack));
+	  return RET_BUG;
+	}
       nsp_current_bcg->graphic_engine->initgraphic(file,&v1,
 						   (wdim) ? (int*) wdim->R: NULL ,
 						   (wpdim) ? (int*)wpdim->R: NULL,
 						   (viewport) ? viewport->R : NULL,
 						   (wpos) ? (int*)wpos->R : NULL,
-						   mode[0],NULL,NULL);
+						   (mode) ? mode[0] : 'e',NULL,NULL);
+      /* no graphic window here: name and popup_dim do not apply */
+      return 0;
     }
   else
     {
