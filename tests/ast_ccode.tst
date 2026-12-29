@@ -639,4 +639,16 @@ if ~fails('ast_ccode(zn5)','one or two numeric constants') then pause,end
 function y=zd2(x), y = int8(x); endfunction
 if ~fails('ast_ccode(zd2)','not supported') then pause,end
 
+// integer constants, size, length, ones and comparisons are doubles in the
+// C code: there is no integer division
+function y=id1(x), y = x + 1/2 - (8/3)*x; endfunction
+ast_cbuild(id1,dir);
+if Err(id1(1.5)-id1_c(1.5)) > 10*%eps then pause,end
+function y=id2(A), [m,n] = size(A); y = size(A,1)/2 + size(A,'*')/8 + length(A)/16 + m/n + ones(1)/4 + ones(1,1)/n; endfunction
+ast_cbuild(id2,dir,hash(A=[3,2]));
+if Err(id2(ones(3,2))-id2_c(ones(3,2))) > 10*%eps then pause,end
+function y=id3(x), y = (x>0)/2 + (x>0 & x<5)/4 + ((x<0) + (x<>1))/8; endfunction
+ast_cbuild(id3,dir);
+if Err(id3(1.5)-id3_c(1.5)) > 10*%eps then pause,end
+
 system('rm -rf '+dir+' '+dir+'_nobounds '+dir+'_w '+dir+'_big');

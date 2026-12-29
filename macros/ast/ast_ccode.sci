@@ -119,6 +119,12 @@ function [code,ins,outs,shin,shout,wsize]=ast_ccode_gen(f,shapes,bounds,kname,wl
     cc_pre=[cc_pre;lines];
   endfunction
 
+  function s=cnum(s)
+  // a number as a C constant of type double: without a point or an
+  // exponent it would be an int in C (8/3 would be 2)
+    if isempty(strindex(s,'.')) && isempty(strindex(s,'E')) then s=s+'.0';end
+  endfunction
+
   function v=cval(ast)
   // value of a compile time constant: a number or size(A,k); [] otherwise
     global cc_env
@@ -463,7 +469,7 @@ function [code,ins,outs,shin,shout,wsize]=ast_ccode_gen(f,shapes,bounds,kname,wl
     if ast.get_op[]==%ast.QUOTE_OP then op='QUOTE_OP';end
     select op
      case 'NUMBER' then
-      sh=[1,1];s=ast.get_str[];
+      sh=[1,1];s=cnum(ast.get_str[]);
      case 'NAME' then
       name=ast.get_str[];
       if ~cc_env.iskey[name] then reject(ast,'variable '+name+' used before being defined');end
@@ -488,15 +494,15 @@ function [code,ins,outs,shin,shout,wsize]=ast_ccode_gen(f,shapes,bounds,kname,wl
 	if length(args)<1 | length(args)>2 then reject(ast,name+' needs one or two arguments');end
 	[sa,a]=ce(args(1));
 	if name=='length' then
-	  sh=[1,1];s=string(sa(1)*sa(2));
+	  sh=[1,1];s=cnum(string(sa(1)*sa(2)));
 	elseif length(args)==2 then
 	  if args(2).is['STRING'] then
 	    if args(2).get_str[]<>'*' then reject(ast,'size(A,s): s must be 1, 2 or ''*''');end
-	    sh=[1,1];s=string(sa(1)*sa(2));
+	    sh=[1,1];s=cnum(string(sa(1)*sa(2)));
 	  else
 	    v=cval(ast);
 	    if isempty(v) then reject(ast,'size(A,k): k must be 1, 2 or ''*''');end
-	    sh=[1,1];s=string(v);
+	    sh=[1,1];s=cnum(string(v));
 	  end
 	else
 	  sh=[1,2];t=newtmp(sh);
@@ -508,7 +514,7 @@ function [code,ins,outs,shin,shout,wsize]=ast_ccode_gen(f,shapes,bounds,kname,wl
 	  reject(ast,name+' needs one or two numeric constants');
 	end
 	sh=[evstr(args(1).get_str[]),evstr(args(length(args)).get_str[])];
-	v='0';if name=='ones' then v='1';end
+	v='0.0';if name=='ones' then v='1.0';end
 	if isscal(sh) then s=v;
 	else
 	  t=newtmp(sh);
@@ -626,7 +632,8 @@ function [code,ins,outs,shin,shout,wsize]=ast_ccode_gen(f,shapes,bounds,kname,wl
 	[sa,a]=ce(L(1));[sb,b]=ce(L(2));
 	if or(op==['>','<','>=','<=','==','<>','&','|']) then
 	  if ~isscal(sa) | ~isscal(sb) then reject(ast,'comparison of matrices not supported');end
-	  sh=[1,1];s='('+a+' '+OPS(op)+' '+b+')';
+	  // a C comparison is an int: (x>0)/2 would be 0
+	  sh=[1,1];s='((double) ('+a+' '+OPS(op)+' '+b+'))';
 	elseif isscal(sa) & isscal(sb) then
 	  sh=[1,1];s='('+a+' '+OPS(op)+' '+b+')';
 	elseif op=='*' & ~isscal(sa) & ~isscal(sb) then
