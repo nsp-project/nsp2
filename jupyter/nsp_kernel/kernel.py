@@ -97,7 +97,8 @@ class NspProcess:
             rt = self.private_rt = tempfile.mkdtemp(prefix='nspkernel-run')
             env['XDG_RUNTIME_DIR'] = rt
         for n in range(50, 150):
-            sock = os.path.join(rt, 'broadway%d.socket' % n)
+            # broadwayd :n listens on broadway<n+1>.socket
+            sock = os.path.join(rt, 'broadway%d.socket' % (n + 1))
             if not os.path.exists(sock):
                 break
             # a socket left by a dead kernel can be reused
