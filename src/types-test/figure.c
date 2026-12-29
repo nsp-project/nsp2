@@ -3203,8 +3203,10 @@ NspGraphic *nsp_get_point_axes(BCG *Xgc,int px,int py,double *dp)
 	      int w = ww*A->obj->wrect->R[2];
 	      int h = wh*A->obj->wrect->R[3];
 	      int x = ww*A->obj->wrect->R[0];
-	      int y = ww*A->obj->wrect->R[1];
-	      if (cloc->next==NULL || ( px >= x && px <= x+w && py >= y && py <= y +h))
+	      int y = wh*A->obj->wrect->R[1];
+	      /* the last axes which contain the point, else the last one */
+	      if (( px >= x && px <= x+w && py >= y && py <= y +h)
+		  || ( cloc->next==NULL && gr == NULL ))
 		{
 		  gr = G;
 		  nsp_axes_i2f(A->obj,px,py,dp);
@@ -3216,7 +3218,7 @@ NspGraphic *nsp_get_point_axes(BCG *Xgc,int px,int py,double *dp)
 	      int w = ww*A->obj->wrect->R[2];
 	      int h = wh*A->obj->wrect->R[3];
 	      int x = ww*A->obj->wrect->R[0];
-	      int y = ww*A->obj->wrect->R[1];
+	      int y = wh*A->obj->wrect->R[1];
 	      if ( px >= x && px <= x+w && py >= y && py <= y +h)
 		{
 		  gr = G;

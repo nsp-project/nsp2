@@ -3280,18 +3280,28 @@ static int int_xaxis(Stack stack, int rhs, int opt, int lhs)
 
 /*-----------------------------------------------------------
  * [x1,y1,rect]=xchange(x,y,dir)
- * should be changed for new graphics 
- * to convert from i2f we can use 
- * F=get_figure(0);
- * [pt,Axe]=F.axes_pt[x,y];
- * pt are the float coordinates using Axes for conversion 
- * the proper Axe is searched in F.
+ * converts between pixel coordinates and the coordinates of
+ * the axes. For 'i2f' the axes used for a point are the ones
+ * which contain it (as for xclick), for 'f2i' and 'f2s' they
+ * are the current axes. rect is the frame in pixels of the
+ * axes used (for the first point with 'i2f').
+ * Without axes the scales of the graphic context are used.
  *-----------------------------------------------------------*/
+
+/* scales of the current axes of the current figure */
+
+static nsp_gcscale *nsp_current_scales(BCG *Xgc)
+{
+  NspObject *Obj = nsp_check_for_current_axes_or_objs3d(FALSE);
+  if ( Obj != NULLOBJ && IsAxes(Obj) ) return &((NspAxes *) Obj)->obj->scale;
+  return Xgc->scales;
+}
 
 static int int_xchange_new(Stack stack, int rhs, int opt, int lhs)
 {
   BCG *Xgc;
   char *dir;
+  nsp_gcscale *scales = NULL;
   NspMatrix *l1,*l2,*l3,*l4,*l5;
 
   CheckRhs(3,3);
@@ -3301,34 +3311,48 @@ static int int_xchange_new(Stack stack, int rhs, int opt, int lhs)
 
   Xgc=nsp_check_graphic_context();
 
+  /* the arguments must not be converted to int in place: they
+   * belong to the caller.
+   */
+  if ((l1=GetRealMat(stack,1)) == NULLMAT ) return RET_BUG;
+  if ((l2=GetRealMat(stack,2)) == NULLMAT ) return RET_BUG;
+
   if ( strncmp(dir,"i2f",3) == 0)
     {
-      if ((l1=GetRealMatInt(stack,1)) == NULLMAT ) return RET_BUG;
-      if ((l2=GetRealMatInt(stack,2)) == NULLMAT ) return RET_BUG;
+      int i;
       CheckSameDims(NspFname(stack),1,2,l1,l2);
       if ((l3 = nsp_matrix_create(NVOID,'r',l1->m,l1->n))== NULLMAT ) return RET_BUG;
       if ((l4 = nsp_matrix_create(NVOID,'r',l1->m,l1->n))== NULLMAT ) return RET_BUG;
-      scale_i2f(Xgc->scales,l3->R,l4->R,(int *) l1->R,(int *) l2->R,l1->m*l1->n);
+      for ( i = 0 ; i < l1->mn ; i++)
+	{
+	  int px = (int) l1->R[i], py = (int) l2->R[i];
+	  double pt[2];
+	  NspGraphic *G = nsp_get_point_axes(Xgc,px,py,pt);
+	  if ( G == NULL ) scale_i2f(Xgc->scales,pt,pt+1,&px,&py,1);
+	  l3->R[i] = pt[0];
+	  l4->R[i] = pt[1];
+	  if ( i == 0 && G != NULL && IsAxes(NSP_OBJECT(G)))
+	    scales = &((NspAxes *) G)->obj->scale;
+	}
     }
   else   if ( strncmp(dir,"f2i",3) == 0)
     {
-      if ((l1=GetRealMat(stack,1)) == NULLMAT ) return RET_BUG;
-      if ((l2=GetRealMat(stack,2)) == NULLMAT ) return RET_BUG;
       CheckSameDims(NspFname(stack),1,2,l1,l2);
       if ((l3 = nsp_matrix_create(NVOID,'r',l1->m,l1->n)) == NULLMAT ) return RET_BUG;
       if ((l4 = nsp_matrix_create(NVOID,'r',l1->m,l1->n)) == NULLMAT ) return RET_BUG;
       l3->convert='i';
       l4->convert='i';
-      scale_f2i(Xgc->scales,l1->R,l2->R,(int *)l3->R,(int *)l4->R,l1->m*l1->n);
+      scales = nsp_current_scales(Xgc);
+      scale_f2i(scales,l1->R,l2->R,(int *)l3->R,(int *)l4->R,l1->m*l1->n);
     }
   else if ( strncmp(dir,"f2s",3) == 0)
     {
       /* XXXX temporarire */
-      if ((l1=GetRealMat(stack,1)) == NULLMAT ) return RET_BUG;
       CheckLength(NspFname(stack),1,l1,4);
       if ((l3 = nsp_matrix_create(NVOID,'r',l1->m,l1->n)) == NULLMAT ) return RET_BUG;
       if ((l4 =nsp_mat_zeros(l1->m,l1->n)) == NULLMAT ) return RET_BUG;
-      scale_f2wrect(Xgc->scales,l1->R,l3->R);
+      scales = nsp_current_scales(Xgc);
+      scale_f2wrect(scales,l1->R,l3->R);
     }
   else
     {
@@ -3340,12 +3364,12 @@ static int int_xchange_new(Stack stack, int rhs, int opt, int lhs)
   NSP_OBJECT(l4)->ret_pos = 2;     StackStore(stack,(NspObject *) l4,rhs+2);
   if ( lhs >= 3 )
     {
-
+      if ( scales == NULL ) scales = nsp_current_scales(Xgc);
       if ((l5 = nsp_matrix_create(NVOID,'r',1,4)) == NULLMAT ) return RET_BUG;
-      l5->R[0] =  Xgc->scales->Irect.x;
-      l5->R[1] =  Xgc->scales->Irect.y;
-      l5->R[2] =  Xgc->scales->Irect.width;
-      l5->R[3] =  Xgc->scales->Irect.height;
+      l5->R[0] =  scales->Irect.x;
+      l5->R[1] =  scales->Irect.y;
+      l5->R[2] =  scales->Irect.width;
+      l5->R[3] =  scales->Irect.height;
       NSP_OBJECT(l5)->ret_pos = 3;     StackStore(stack,(NspObject *) l5,rhs+3);
     }
   return Max(lhs,2);
