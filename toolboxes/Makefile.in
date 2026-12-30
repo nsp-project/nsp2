@@ -64,11 +64,8 @@ install::
 # This part is for developpers who have access to nsp2_dev
 # install the source of the toolboxes used in released nsp
 
-TOOLBOXES=scicos-4.4 compilers simport codegen-peval distmesh modnum_nsp coselica-0.4.8-nsp coselica-0.7
 TOOLBOXES=scicos-4.4 compilers codegen-peval distmesh
-
-GITREPO=cermics:/u/cermics/Z/jpc/cvs2svn/git/nsp2-dev/contribs/
-GITREPO=git@github.com:jpc-cermics
+GITREPO=git@github.com:nsp-project
 
 up_release:
 	@case '${MFLAGS}' in *[ik]*) set +e;; esac; \
