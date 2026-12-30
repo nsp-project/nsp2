@@ -193,11 +193,11 @@ int nsp_init_and_loop(int argc, char **argv,int loop)
       fflush (stdout);
     }
 
-  /* banner only for interactive sessions: not for -dir, texmacs or a
-   * redirected standard input (the textview console has no tty)
+  /* banner only for interactive console sessions (-nw): windowed
+   * versions give the same information in the About box
    */
-  if ( show_banner == TRUE && initial_dir == FALSE && use_texmacs == FALSE
-       && (use_textview == TRUE || isatty(fileno(stdin))))
+  if ( show_banner == TRUE && no_window == TRUE && initial_dir == FALSE
+       && use_texmacs == FALSE && isatty(fileno(stdin)))
     {
       nsp_print_banner();
     }
