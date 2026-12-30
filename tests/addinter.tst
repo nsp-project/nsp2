@@ -17,9 +17,11 @@
  
 // basic test for link and addinter 
 
-// create a shared library 
-rep=system('../bin/nsplibtool OBJS=addinter.o LIBRARY=libaddinter > /dev/null');
-if rep<> 0 then pause;end 
+// create a shared library with ilib_for_link: nsplibtool is a shell 
+// script and can not be used on windows with visual 
+[libn,ok]=ilib_for_link('addinter','addinter.o',[],'c',makename='Makeaddinter',...
+			loadername='loader_addinter.sce',verbose=%f);
+if ~ok then pause;end 
 // link shared library 
 if ~c_link('libaddinter_Interf') then 
    ilib=addinter('./libaddinter'+%shext,'libaddinter');
@@ -41,7 +43,14 @@ end
 // dlclose the shared archive 
 ulink(ilib)
 // clean files 
-rep=system('../bin/nsplibtool OBJS=addinter.o LIBRARY=libaddinter distclean > /dev/null');
+// (.libs first: .libs/libaddinter.la is a symbolic link to libaddinter.la)
+files=['.libs/addinter.o','.libs/libaddinter'+[%shext,'.a','.la','.lai'],..
+       'addinter.o','addinter.lo','addinter.obj',..
+       'libaddinter'+[%shext,'.a','.la','.lib','.exp','.def'],..
+       'Makeaddinter','Makeaddinter.mak','loader_addinter.sce'];
+for f=files do 
+  if file('exists',f) then file('delete',f);end 
+end
 
 // test that shared archive is unlinked 
 if c_link('libaddinter_Interf') then pause,end
