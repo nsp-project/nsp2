@@ -4108,7 +4108,16 @@ static int int_xget_new(Stack stack, int rhs, int opt, int lhs)
       return 1;
       break;
     case xget_background:
-      if ( nsp_move_double(stack,1,(double) Gc->background) == FAIL) return RET_BUG;
+      /* -1 in a figure not drawn since its creation or its last reset */
+      val = Gc->background;
+      if ( val == -1 )
+	{
+	  if ( Gc->colormap != NULL && Gc->colormap->mn != 0 )
+	    val = Gc->colormap->m + 2;
+	  else
+	    val = Xgc->graphic_engine->xget_last(Xgc) + 2;
+	}
+      if ( nsp_move_double(stack,1,(double) val) == FAIL) return RET_BUG;
       return 1;
       break;
     case xget_clipoff:
@@ -4189,7 +4198,16 @@ static int int_xget_new(Stack stack, int rhs, int opt, int lhs)
       return 1;
       break;
     case xget_foreground:
-      if ( nsp_move_double(stack,1,(double)Gc->foreground) == FAIL) return RET_BUG;
+      /* -1 in a figure not drawn since its creation or its last reset */
+      val = Gc->foreground;
+      if ( val == -1 )
+	{
+	  if ( Gc->colormap != NULL && Gc->colormap->mn != 0 )
+	    val = Gc->colormap->m + 1;
+	  else
+	    val = Xgc->graphic_engine->xget_last(Xgc) + 1;
+	}
+      if ( nsp_move_double(stack,1,(double) val) == FAIL) return RET_BUG;
       return 1;
       break;
     case xget_hidden3d:
