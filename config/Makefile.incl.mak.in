@@ -78,7 +78,7 @@ CC_COMMON=-D__MSC__ -DWIN32 -c -DSTRICT -nologo $(INCLUDES) $(DTK) $(DPVM) $(DMK
 # debug 
 CC_OPTIONS =  $(CC_COMMON) -Z7 -W3 -Od 
 # standard option ( replace Od->O2 for optimization but note that optimization does not work )
-CC_OPTIONS = $(CC_COMMON) -Od  -Gd -W3
+CC_OPTIONS = $(CC_COMMON) -MD -Od -Gd -W3
 CC_LDFLAGS = 
 #---------------------
 # Fortran Compiler 
