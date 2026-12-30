@@ -45,20 +45,22 @@ void create_nsp_about(void)
   };
 
   const gchar *license =
-    "This library is free software; you can redistribute it and/or\n"
-    "modify it under the terms of the GNU Library General Public License as\n"
-    "published by the Free Software Foundation; either version 2 of the\n"
-    "License, or (at your option) any later version.\n" 
+    "Nsp is free software; you can redistribute it and/or modify it\n"
+    "under the terms of the GNU General Public License as published by\n"
+    "the Free Software Foundation; either version 2 of the License, or\n"
+    "(at your option) any later version.\n"
     "\n"
-    "This library is distributed in the hope that it will be useful,\n"
-    "but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-    "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU\n"
-    "Library General Public License for more details.\n"
+    "Nsp is distributed in the hope that it will be useful, but\n"
+    "WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+    "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the\n"
+    "GNU General Public License for more details.\n"
     "\n"
-    "You should have received a copy of the GNU Library General Public\n"
-    "License along with the Gnome Library; see the file COPYING.LIB.  If not,\n"
-    "write to the Free Software Foundation, Inc., 59 Temple Place - Suite 330,\n"
-    "Boston, MA 02111-1307, USA.\n";
+    "You should have received a copy of the GNU General Public License\n"
+    "along with Nsp; see the file COPYING. If not, see\n"
+    "<https://www.gnu.org/licenses/>.\n"
+    "\n"
+    "Some libraries, interfaces and macros have their own copyright\n"
+    "holders: see the file AUTHORS and the header of each file.\n";
   
   /* nsp-tumbi.png has a true alpha channel (no color key: a color key
    * leaves white antialiasing pixels on the border in dark themes) */
@@ -77,7 +79,7 @@ void create_nsp_about(void)
   gtk_show_about_dialog (NULL,/*GTK_WINDOW (window),*/
 			 "program-name", "Nsp",
 			 "version", PACKAGE_VERSION,
-			 "copyright", "(C) 2004-2017 The Nsp Team",
+			 "copyright", "(C) 1998-2026 Jean-Philippe Chancelier (Enpc/Cermics) and contributors",
 			 "license", license,
 			 "website", "https://jpc-cermics.github.io/nsp",
 			 "authors", authors,

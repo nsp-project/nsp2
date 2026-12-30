@@ -20,6 +20,7 @@
  *--------------------------------------------------------------------------*/
 
 #include <locale.h>
+#include <unistd.h>
 #include <nsp/nsp.h>
 #include <nsp/plist.h>
 #include <nsp/plistc.h>
@@ -56,6 +57,7 @@ static char *ProgramName = NULL;
 /**/
 
 static void set_nsp_env (void);
+static void nsp_print_banner(void);
 static void nsp_syntax (char *badOption) ;
 static void set_nsp_home_env(const char *nsp_abs_path);
 static int nsp_execute_command_for_extension(const char *command_fmt,const char *fname,const char *error_fmt,int *ret);
@@ -189,6 +191,15 @@ int nsp_init_and_loop(int argc, char **argv,int loop)
     {
       fprintf(stdout,"nsp session in Texmacs");
       fflush (stdout);
+    }
+
+  /* banner only for interactive sessions: not for -dir, texmacs or a
+   * redirected standard input (the textview console has no tty)
+   */
+  if ( show_banner == TRUE && initial_dir == FALSE && use_texmacs == FALSE
+       && (use_textview == TRUE || isatty(fileno(stdin))))
+    {
+      nsp_print_banner();
     }
 
   if ( no_startup == FALSE)
@@ -634,3 +645,11 @@ static void strip_blank(char *source)
 
 
 #endif /*  FORTRAN_MAIN  */
+
+static void nsp_print_banner(void)
+{
+  Sciprintf("%s, Copyright (C) 1998-2026 Jean-Philippe Chancelier (Enpc/Cermics)\n"
+	    "and contributors.\n"
+	    "Free software under the GNU GPL version 2 or later, "
+	    "with ABSOLUTELY NO WARRANTY.\n\n", NSP_VERSION);
+}

@@ -1,0 +1,52 @@
+Authors of Nsp
+==============
+
+Nsp is Copyright (C) 1998-2026 Jean-Philippe Chancelier (Enpc/Cermics) and
+contributors. Each contributor or institution keeps the copyright on its own
+work. The header of each file is the reference; this list is only a summary
+and may be incomplete.
+
+Main author
+-----------
+
+  Jean-Philippe Chancelier (Enpc/Cermics): interpreter, object system, Gtk
+  bindings, graphics, and most of the code.
+
+Main contributors
+-----------------
+
+  Bruno Pinçon        objects, special functions, random generators, FFT,
+                      documentation
+  Alan Layec          graphics and Gtk related code
+  François Delebecque macros (linear algebra, control, signal) and
+                      documentation
+  Jérôme Lelong       Premia interface, statistics
+
+Authors of macros and interfaces
+--------------------------------
+
+  C. Bunks, G. Le Vey (INRIA)          signal processing
+  Serge Steer (INRIA)                  control and various macros
+  Enrico Segre                         egraphics
+  Stéphane Mottelet                    plotlib
+  Paola Boito                          polynomials
+  Kai Habel                            Qhull interface and macros
+
+Code coming from Scilab is Copyright INRIA.
+
+Third party libraries and code included in the sources
+------------------------------------------------------
+
+  SLICOT (NICONET e.V.), MINPACK (University of Chicago), f2c and libf2c
+  (AT&T, Lucent Technologies, Bellcore), Sun RPC/XDR and parts of Tcl
+  (Sun Microsystems, University of California), UMFPACK (Timothy A. Davis),
+  optimization routines (J. Ch. Gilbert, C. Lemaréchal, F. Bonnans, INRIA),
+  SLATEC and other numerical routines, whose authors are named in the files.
+
+  These parts are distributed under their own terms.
+
+Tools
+-----
+
+  Since November 2026, updates of nsp are made with the help of Claude, the
+  AI assistant of Anthropic (through Claude Code).
