@@ -29,6 +29,9 @@ headers
 #include <nsp/objects.h>
 #include <nsp/graphics-new/Graphics.h>
 #include <nsp/matrix.h>
+#include <nsp/bmatrix.h>
+#include <nsp/spcolmatrix.h>
+#include <nsp/interf.h>
 #include "nsp/node.h"
 #include "nsp/arc.h"
 #include "nsp/figure.h"
@@ -151,6 +154,35 @@ static int graph_connect(NspArc *A,int lp,NspNode *N)
   bn->get_lock_pos(NSP_OBJECT(N),0,pt);
   ba->set_lock_pos(NSP_OBJECT(A),lp,pt,FALSE,LD_ANY);
   return OK;
+}
+
+static void graph_arc_point(NspArc *A,int i,const double pt[2])
+{
+  A->obj->poly->R[i]=pt[0];
+  A->obj->poly->R[i+A->obj->poly->m]=pt[1];
+}
+
+/* add an arc from node T to node H */
+
+static NspArc *graph_new_arc_between(NspGraph *G,NspNode *T,NspNode *H)
+{
+  int i;
+  /* a loop gets two intermediate points above its node */
+  NspArc *A = arc_create_n("arc",(T == H) ? 4 : 2,GRAPH_ARC_COLOR,1);
+  if ( A == NULL) return NULL;
+  if ( nsp_list_end_insert(G->obj->children,NSP_OBJECT(A)) == FAIL) return NULL;
+  graph_link_new_object(G,NSP_OBJECT(A));
+  if ( graph_connect(A,0,T) == FAIL || graph_connect(A,1,H) == FAIL) return NULL;
+  if ( T == H ) 
+    {
+      for ( i = 1 ; i <= 2 ; i++) 
+	{
+	  double pt[2]= { T->obj->lock.pt[0] + (2*i-3)*2*NODE_RADIUS, T->obj->lock.pt[1] + 3*NODE_RADIUS};
+	  graph_arc_point(A,i,pt);
+	}
+    }
+  nsp_graphic_invalidate((NspGraphic *) A);
+  return A;
 }
 
 /* the methods using the mouse need the graph to be displayed */
@@ -291,12 +323,6 @@ static int graph_move_obj(NspGraph *G,NspObject *O,const double pt[2])
 /* draw an arc: left click on the tail node, left clicks for the
  * intermediate points, right click (or left click) on the head node.
  */
-
-static void graph_arc_point(NspArc *A,int i,const double pt[2])
-{
-  A->obj->poly->R[i]=pt[0];
-  A->obj->poly->R[i+A->obj->poly->m]=pt[1];
-}
 
 static int graph_interactive_arc(NspGraph *G,const double *start)
 {
@@ -589,7 +615,6 @@ static int _wrap_graph_add_arc(void *self,Stack stack, int rhs, int opt, int lhs
 {
   NspGraph *G = self;
   NspNode *T,*H;
-  NspArc *A;
   int tail,head;
   CheckRhs(2,2);
   CheckLhs(0,1);
@@ -600,21 +625,7 @@ static int _wrap_graph_add_arc(void *self,Stack stack, int rhs, int opt, int lhs
       Scierror("%s: no such node\n",NspFname(stack));
       return RET_BUG;
     }
-  /* a loop gets two intermediate points above its node */
-  if ((A= arc_create_n("arc",(tail == head) ? 4 : 2,GRAPH_ARC_COLOR,1)) == NULL) return RET_BUG;
-  if ( nsp_list_end_insert(G->obj->children,NSP_OBJECT(A)) == FAIL) return RET_BUG;
-  graph_link_new_object(G,NSP_OBJECT(A));
-  if ( graph_connect(A,0,T) == FAIL || graph_connect(A,1,H) == FAIL) return RET_BUG;
-  if ( tail == head ) 
-    {
-      int i;
-      for ( i = 1 ; i <= 2 ; i++) 
-	{
-	  double pt[2]= { T->obj->lock.pt[0] + (2*i-3)*2*NODE_RADIUS, T->obj->lock.pt[1] + 3*NODE_RADIUS};
-	  graph_arc_point(A,i,pt);
-	}
-    }
-  nsp_graphic_invalidate((NspGraphic *) A);
+  if ( graph_new_arc_between(G,T,H) == NULL) return RET_BUG;
   return 0;
 }
 
@@ -982,6 +993,34 @@ static int _wrap_graph_get_bends(void *self,Stack stack, int rhs, int opt, int l
 }
 
 %%
+override-intcreate Graph
+
+static int graph_from_adjacency(Stack stack,NspGraph *G,NspObject *Adj);
+
+/* graph_create([A],attributes) where A is an adjacency matrix */
+
+int int_graph_create(Stack stack, int rhs, int opt, int lhs)
+{
+  NspGraph *H;
+  CheckStdRhs(0,1);
+  /* want to be sure that type graph is initialized */
+  nsp_type_graph = new_type_graph(T_BASE);
+  if(( H = nsp_graph_create_void(NVOID,(NspTypeBase *) nsp_type_graph)) == NULLGRAPH) return RET_BUG;
+  if ( nsp_graph_create_partial(H) == FAIL) return RET_BUG;
+  /* then we use optional arguments to fill attributes */
+  if ( int_create_with_attributes((NspObject  * ) H,stack,rhs,opt,lhs) == RET_BUG)  return RET_BUG;
+  if ( nsp_graph_check_values(H) == FAIL) return RET_BUG;
+  nsp_graph_recompute_pointers(H->obj);
+  if ( rhs - opt == 1 && graph_from_adjacency(stack,H,NthObj(1)) == FAIL) 
+    {
+      nsp_graph_destroy(H);
+      return RET_BUG;
+    }
+  MoveObj(stack,1,(NspObject  *) H);
+  return 1;
+} 
+
+%%
 last
 
 /* inserted verbatim at the end */
@@ -1121,4 +1160,122 @@ static void nsp_graph_recompute_pointers(nsp_graph *g)
 	    }
 	}
     }
+}
+
+/* A(i,j), zero based, for a full, boolean or sparse matrix */
+
+static double graph_adj_get(NspObject *Adj,int i,int j)
+{
+  if ( IsMat(Adj) ) 
+    {
+      NspMatrix *M = (NspMatrix *) Adj;
+      return M->R[i+M->m*j];
+    }
+  else if ( IsBMat(Adj) ) 
+    {
+      NspBMatrix *B = (NspBMatrix *) Adj;
+      return B->B[i+B->m*j];
+    }
+  else 
+    {
+      SpCol *col = ((NspSpColMatrix *) Adj)->D[j];
+      int low=0, high=col->size-1;
+      while ( low <= high ) 
+	{
+	  int k = (low+high)/2;
+	  if ( col->J[k] == i ) return col->R[k];
+	  if ( col->J[k] < i ) low = k+1; else high = k-1;
+	}
+      return 0;
+    }
+}
+
+/* add to G the nodes and arcs described by the adjacency matrix Adj:
+ * there is an arc from i to j when A(i,j) is not zero. The nodes are put 
+ * on a circle. When A contains other values than 0 and 1, they become the 
+ * values of the arcs. The arcs are numbered as in [i,j]=find(A).
+ */
+
+static int graph_from_adjacency(Stack stack,NspGraph *G,NspObject *Adj)
+{
+  NspNode **nodes;
+  NspObject *O;
+  int n,i,j,k,weighted=FALSE, ans=FAIL;
+  double radius;
+
+  if ( IsSpColMat(Adj) ) 
+    {
+      NspSpColMatrix *S = GetSpCol(stack,1);
+      if ( S == NULL ) return FAIL;
+      if ( S->rc_type != 'r' ) goto wrong;
+      if ( S->m != S->n ) goto square;
+      O = NSP_OBJECT(S); n = S->n;
+      for ( j = 0 ; j < n ; j++) 
+	for ( k = 0 ; k < S->D[j]->size ; k++) 
+	  if ( S->D[j]->R[k] != 0 && S->D[j]->R[k] != 1 ) weighted = TRUE;
+    }
+  else if ( IsBMat(Adj) ) 
+    {
+      NspBMatrix *B = GetBMat(stack,1);
+      if ( B == NULL ) return FAIL;
+      if ( B->m != B->n ) goto square;
+      O = NSP_OBJECT(B); n = B->n;
+    }
+  else 
+    {
+      NspMatrix *M = GetRealMat(stack,1);
+      if ( M == NULLMAT ) return FAIL;
+      if ( M->m != M->n ) goto square;
+      O = NSP_OBJECT(M); n = M->n;
+      for ( k = 0 ; k < M->mn ; k++) 
+	if ( M->R[k] != 0 && M->R[k] != 1 ) weighted = TRUE;
+    }
+
+  if ((nodes = malloc(Max(n,1)*sizeof(NspNode *))) == NULL) return FAIL;
+  /* the circle grows with n to keep the nodes apart */
+  radius = Max(40.0, n*3*NODE_RADIUS/(2*M_PI));
+  for ( i = 0 ; i < n ; i++) 
+    {
+      /* clockwise from the top */
+      double angle = M_PI/2 - (2*M_PI*i)/n;
+      double pt[2] = { 50 + radius*cos(angle), 50 + radius*sin(angle)};
+      if ((nodes[i] = graph_new_node_at(G,pt)) == NULL) goto end;
+    }
+  for ( j = 0 ; j < n ; j++) 
+    {
+      /* the rows of the non null elements of column j */
+      SpCol *col = IsSpColMat(O) ? ((NspSpColMatrix *) O)->D[j] : NULL;
+      int count = (col != NULL) ? col->size : n;
+      for ( k = 0 ; k < count ; k++) 
+	{
+	  double v;
+	  NspArc *A;
+	  i = (col != NULL) ? col->J[k] : k;
+	  if ((v = graph_adj_get(O,i,j)) == 0) continue;
+	  if ((A = graph_new_arc_between(G,nodes[i],nodes[j])) == NULL) goto end;
+	  /* two opposite arcs are bent so that both can be seen */
+	  if ( i != j && graph_adj_get(O,j,i) != 0 
+	       && graph_reshape_arc(G,A,1) == FAIL) goto end;
+	  if ( weighted ) 
+	    {
+	      NspMatrix *val = nsp_matrix_create(NVOID,'r',1,1);
+	      int rep;
+	      if ( val == NULLMAT ) goto end;
+	      val->R[0] = v;
+	      rep = graph_set_attributes(G,NSP_OBJECT(A),val,-1,-1,-1);
+	      nsp_matrix_destroy(val);
+	      if ( rep == FAIL ) goto end;
+	    }
+	}
+    }
+  ans = OK;
+ end:
+  free(nodes);
+  return ans;
+ square:
+  Scierror("%s: the adjacency matrix must be square\n",NspFname(stack));
+  return FAIL;
+ wrong:
+  Scierror("%s: the adjacency matrix must be real\n",NspFname(stack));
+  return FAIL;
 }

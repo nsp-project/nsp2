@@ -6,7 +6,8 @@
 %-- Calling sequence section
 \begin{calling_sequence}
 \begin{verbatim}
-  G=graph_create();
+  G=graph_create()
+  G=graph_create(A)
   G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
   graph_layout(G,engine,rect=[0,0,100,100])
   G=graph_import_dot(fname)
@@ -18,6 +19,11 @@
 %-- Parameters
 \begin{parameters}
   \begin{varlist}
+    \vname{A}: a square adjacency matrix, real (full or sparse) or boolean.
+    \verb!graph_create(A)! has one node for each row of \verb!A!, placed on a
+    circle, and an arc from \verb!i! to \verb!j! when \verb!A(i,j)! is not zero.
+    The arcs are numbered as in \verb![i,j]=find(A)!. When \verb!A! contains
+    other values than \verb!0! and \verb!1!, they are the values of the arcs.
     \vname{G}: a \verb!Graph! object. An empty one is used when
     \verb!graph_editor! has no argument.
     \vname{edit}: boolean, \verb!%f! to only show the graph.
