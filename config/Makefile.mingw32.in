@@ -4,6 +4,10 @@
 FFLAGS = $(FC_OPTIONS)
 RES = src/gtksci/nsp_ico.o
 
+# C stack of the main thread: the default of windows is only 2Mo, which
+# limits the depth of the recursions of nsp functions (8Mo with linux)
+STACK_FLAGS = -Wl,--stack,16777216
+
 LIBS=-Wl,--whole-archive $(NSPLIBS) -Wl,--no-whole-archive 
 
 # nsp (bin/scilex) is run with wine during the build (macros, ...):
@@ -27,13 +31,13 @@ bin/scilex: bin/nsp-win.exe bin/nsp-nowin.exe config/scilex-cross
 bin/nsp-win.exe : bin/libnsp.dll.a src/interp/lsci.o $(RES) | scilex-lib
 	@$(RM) $@;
 	@echo "linking bin/nsp-win"; 
-	@$(FC) -mwindows  $(FFLAGS) -o $@ src/interp/lsci.o $(RES) \
+	@$(FC) -mwindows  $(FFLAGS) $(STACK_FLAGS) -o $@ src/interp/lsci.o $(RES) \
 		bin/libnsp.dll.a $(EXTERNLIBS) $(FC_LDFLAGS) $(WIN32LIBS)
 
 bin/nsp-nowin.exe : bin/libnsp.dll.a src/interp/lsci.o $(RES) | scilex-lib
 	@$(RM) $@;
 	@echo "linking bin/nsp-nowin"; 
-	@$(FC)  $(FFLAGS) -o $@ src/interp/lsci.o $(RES)  \
+	@$(FC)  $(FFLAGS) $(STACK_FLAGS) -o $@ src/interp/lsci.o $(RES)  \
 		bin/libnsp.dll.a $(EXTERNLIBS) $(FC_LDFLAGS) $(WIN32LIBS)
 
 # create the shared library bin/libnsp.dll, its import library and,
@@ -67,7 +71,7 @@ shared-win32 shared-win32-and-lib: bin/libnsp.dll.a
 bin/scilex-static : scilex-lib 
 	@$(RM) $@;
 	@echo "linking"; 
-	@$(FC)  $(FFLAGS) -o $@ src/interp/lsci.o \
+	@$(FC)  $(FFLAGS) $(STACK_FLAGS) -o $@ src/interp/lsci.o \
 		$(LIBS) $(EXTERNLIBS) $(FC_LDFLAGS) $(WIN32LIBS)
 
 distclean::
