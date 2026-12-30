@@ -939,7 +939,7 @@ static void displaystring(BCG *Xgc,const char *string, double x, double y, int f
    * positive when clockwise (tikz y axis is flipped).
    */
   double rect[4], cx = x, cy = y;
-  const char *anchor = "center";
+  const char *anchor = "center", *color;
   boundingbox(Xgc,string,x,y,rect);
   FPRINTF((file,"%% (%s) %5.2f %5.2f %d %5.2f [%5.2f %5.2f %5.2f %5.2f] Show\n",
 	   string, x,y ,flag,angle,rect[0],rect[1],rect[2],rect[3]));
@@ -956,7 +956,10 @@ static void displaystring(BCG *Xgc,const char *string, double x, double y, int f
     case GR_STR_YBASELINE: anchor = "base"; break;
     case GR_STR_YUP: cy = y + rect[3]/2.0; break;
     }
+  /* may write a \definecolor, thus before the \draw */
+  color = nsp_tikz_print_color(Xgc,xget_color(Xgc));
   FPRINTF((file,"\\draw (%f, %f) node[anchor=%s",cx/SCALE,- cy/SCALE,anchor));
+  if ( strcmp(color,"black") != 0 ) FPRINTF((file,",text=%s",color));
   if ( Abs(angle) >= 0.1 ) FPRINTF((file,",rotate=%5.2f",-angle));
   if ( flag == 1 ) FPRINTF((file,",draw"));
   FPRINTF((file,"]{%s};\n",string));
@@ -1291,24 +1294,45 @@ static void fillrectangle(BCG *Xgc,const double rect[])
 
 /* Draw a single ellipsis or part of it */
 
+/* arc[] = { x,y,width,height,alpha1,alpha2 }: (x,y) is the upper left
+ * corner of the bounding rectangle, angles are in 1/64 degrees, 
+ * counterclockwise, alpha2 is relative to alpha1.
+ * when sector is TRUE a partial arc is closed through the center.
+ */
+
+static void print_arc_path(const double arc[],int sector)
+{
+  double rx = arc[2]/2/SCALE, ry = arc[3]/2/SCALE;
+  double cx = (arc[0]+arc[2]/2)/SCALE, cy = -(arc[1]+arc[3]/2)/SCALE;
+  double start = arc[4]/64.0, sweep = arc[5]/64.0;
+  if ( sweep >= 360 || sweep <= -360 ) 
+    {
+      FPRINTF((file,"(%f, %f) ellipse (%f and %f);\n",cx,cy,rx,ry));
+      return;
+    }
+  if ( sector ) FPRINTF((file,"(%f, %f) -- ",cx,cy));
+  FPRINTF((file,"(%f, %f) arc[start angle=%f, end angle=%f, x radius=%f, y radius=%f]%s;\n",
+	   cx + rx*cos(start*M_PI/180), cy + ry*sin(start*M_PI/180),
+	   start, start+sweep, rx, ry, sector ? " -- cycle" : ""));
+}
+
 static void drawarc(BCG *Xgc, double arc[])
 {
-  /*
-  int x= (arc[0] + (arc[0]+arc[2]))/2;
-  int y= (arc[1] + (arc[1]+arc[3]))/2;
-  */
-  /* rectangle and 2 angles arc[0],arc[1],arc[2],arc[3],arc[4],arc[5]); */
+  int color=xget_color(Xgc);
+  int thickness=xget_thickness(Xgc);
+  FPRINTF((file,"\\draw[%s,%s] ",
+	   nsp_tikz_print_color(Xgc,color),
+	   line_width(thickness)));
+  print_arc_path(arc,FALSE);
 }
 
 /* Fill a single elipsis or part of it */
 
 static void fillarc(BCG *Xgc, double arc[])
 {
-  /*
-  int x= (arc[0] + (arc[0]+arc[2]))/2;
-  int y= (arc[1] + (arc[1]+arc[3]))/2;
-  */
-  /* rectangle and 2 angles arc[0],arc[1],arc[2],arc[3],arc[4],arc[5]); */
+  int color=xget_color(Xgc);
+  FPRINTF((file,"\\fill[%s] ",nsp_tikz_print_color(Xgc,color)));
+  print_arc_path(arc,TRUE);
 }
 
 /*
@@ -1668,6 +1692,6 @@ static const char*nsp_tikz_print_color(BCG *Xgc,int color)
       tikz_colors_max += 256;
     }
   tikz_colors_seen[tikz_colors_n++] = key;
-  FPRINTF((file,"\\definecolor{%s}{RGB}{%d,%d,%d}\n",buffer,irgb[0],irgb[1],irgb[2]));
+  FPRINTF((file,"\\xglobal\\definecolor{%s}{RGB}{%d,%d,%d}\n",buffer,irgb[0],irgb[1],irgb[2]));
   return buffer;
 }
