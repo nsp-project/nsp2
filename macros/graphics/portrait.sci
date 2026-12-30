@@ -81,6 +81,8 @@ function []=portrait(fch,odem='default',xdim=[-1,-1,1,1],npts=[100,0.1],farrow='
     if isempty(y) then return;end
     // foreground color: black whatever the colormap
     style=xget('foreground');
+    // -1 while the window has not been drawn: a negative style gives marks
+    if style <= 0 then style=xget('lastpattern')+1;end
     if st.odem == 'discrete' then style=-1;end
     if st.farrow == 't' then
       plot2d4(y(1,:)',y(2,:)',style=style,rect=st.xdim);
