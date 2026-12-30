@@ -18,6 +18,7 @@ TESTS= \
 	function.dia \
 	grand.dia \
 	graph_create.dia \
+	figures.dia \
 	gsort-nsp.dia \
 	gsort.dia \
 	hash.dia \

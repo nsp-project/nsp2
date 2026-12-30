@@ -1,0 +1,88 @@
+% -*- Mode: LaTeX -*- 
+\providecommand{\nsplw}{0.1mm} % default line width, see periTikz.c
+\begin{tikzpicture} %(6000,4000)(0,0)
+%--use color 1
+% [] 0 setdash
+%/WhiteLev 31 def%/Setgray {/i exch def ColorR i get ColorG i get ColorB i get setrgbcolor } def 
+%/Setcolor {/i exch def ColorR i get ColorG i get ColorB i get setrgbcolor } def 
+%/usecolor 1 def 
+%--end use color 1
+%--use color 1
+%--end use color 1
+% [] 0 setdash
+% 5 Thickness
+%--use color 1
+%--end use color 1
+\begin{scope}
+\clip (0.000000, 0.000000) rectangle (12.000000, -8.000000);
+% [] 0 setdash
+% [] 0 setdash
+\end{scope}
+\begin{scope}
+\clip (0.000000, 0.000000) rectangle (12.000000, -8.000000);
+% 5 Thickness
+\draw[black,line width=\nsplw] (8.4,-4)--(6.988,-3.012)--(6,-1.6);
+% 5 Thickness
+\fill[black] (6.086,-1.723)--(6.108,-1.817)--(6.167,-1.776)--cycle;
+% (1) 3459.54 1555.23 0  0.00 [3459.00 1460.00 50.00 94.00] Show
+\draw (6.919082, -3.110460) node[anchor=center]{1};
+% 5 Thickness
+\draw[black,line width=\nsplw] (6,-1.6)--(7.412,-2.588)--(8.4,-4);
+% 5 Thickness
+\fill[black] (8.314,-3.877)--(8.292,-3.783)--(8.233,-3.824)--cycle;
+% (2) 3740.46 1244.77 0  0.00 [3740.00 1149.00 50.00 94.00] Show
+\draw (7.480918, -2.489540) node[anchor=center]{2};
+% 5 Thickness
+\draw[black,line width=\nsplw] (8.4,-4)--(6,-6.4);
+% 5 Thickness
+\fill[black] (6.106,-6.294)--(6.195,-6.256)--(6.144,-6.205)--cycle;
+% (3) 3642.43 2642.43 0  0.00 [3642.00 2547.00 50.00 94.00] Show
+\draw (7.284853, -5.284853) node[anchor=center]{3};
+% 5 Thickness
+\draw[black,line width=\nsplw] (6,-6.4)--(5.7,-5.95)--(6.3,-5.95)--(6,-6.4);
+% 5 Thickness
+\fill[black] (6.083,-6.275)--(6.163,-6.22)--(6.103,-6.18)--cycle;
+% (1) 3000.00 2915.00 0  0.00 [3000.00 2820.00 50.00 94.00] Show
+\draw (6.000000, -5.830000) node[anchor=center]{1};
+% 5 Thickness
+\draw[black,line width=\nsplw] (6,-1.6)--(3.6,-4);
+% 5 Thickness
+\fill[black] (3.706,-3.894)--(3.795,-3.856)--(3.744,-3.805)--cycle;
+% (1) 2442.43 1442.43 0  0.00 [2442.00 1347.00 50.00 94.00] Show
+\draw (4.884853, -2.884853) node[anchor=center]{1};
+% 5 Thickness
+\draw[black,line width=\nsplw] (6,-6.4)--(3.6,-4);
+% 5 Thickness
+\fill[black] (3.706,-4.106)--(3.744,-4.195)--(3.795,-4.144)--cycle;
+% (1) 2357.57 2642.43 0  0.00 [2357.00 2547.00 50.00 94.00] Show
+\draw (4.715147, -5.284853) node[anchor=center]{1};
+\xglobal\definecolor{nsp0000ff}{RGB}{0,0,255}
+\fill[nsp0000ff] (6.000000, -1.600000) ellipse (0.150000 and 0.150000);
+\draw[nsp0000ff,line width=\nsplw] (6.000000, -1.600000) ellipse (0.150000 and 0.150000);
+% (1) 3000.00 800.00 0  0.00 [3000.00 705.00 50.00 94.00] Show
+\xglobal\definecolor{nspffffff}{RGB}{255,255,255}
+\draw (6.000000, -1.600000) node[anchor=center,text=nspffffff]{1};
+% 5 Thickness
+\fill[nsp0000ff] (8.400000, -4.000000) ellipse (0.150000 and 0.150000);
+\draw[nsp0000ff,line width=\nsplw] (8.400000, -4.000000) ellipse (0.150000 and 0.150000);
+% (2) 4200.00 2000.00 0  0.00 [4200.00 1905.00 50.00 94.00] Show
+\draw (8.400000, -4.000000) node[anchor=center,text=nspffffff]{2};
+% 5 Thickness
+\fill[nsp0000ff] (6.000000, -6.400000) ellipse (0.150000 and 0.150000);
+\draw[nsp0000ff,line width=\nsplw] (6.000000, -6.400000) ellipse (0.150000 and 0.150000);
+% (3) 3000.00 3200.00 0  0.00 [3000.00 3105.00 50.00 94.00] Show
+\draw (6.000000, -6.400000) node[anchor=center,text=nspffffff]{3};
+% 5 Thickness
+\fill[nsp0000ff] (3.600000, -4.000000) ellipse (0.150000 and 0.150000);
+\draw[nsp0000ff,line width=\nsplw] (3.600000, -4.000000) ellipse (0.150000 and 0.150000);
+% (4) 1800.00 2000.00 0  0.00 [1800.00 1905.00 50.00 94.00] Show
+\draw (3.600000, -4.000000) node[anchor=center,text=nspffffff]{4};
+% 5 Thickness
+\end{scope}
+\begin{scope}
+\clip (0.000000, 0.000000) rectangle (12.000000, -8.000000);
+% [] 0 setdash
+\draw[black,line width=\nsplw] (1.500000, -1.000000) rectangle (10.500000, -7.000000);
+% [] 0 setdash
+\end{scope}
+\end{tikzpicture}

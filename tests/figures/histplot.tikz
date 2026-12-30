@@ -1,0 +1,103 @@
+% -*- Mode: LaTeX -*- 
+\providecommand{\nsplw}{0.1mm} % default line width, see periTikz.c
+\begin{tikzpicture} %(6000,4000)(0,0)
+%--use color 1
+% [] 0 setdash
+%/WhiteLev 31 def%/Setgray {/i exch def ColorR i get ColorG i get ColorB i get setrgbcolor } def 
+%/Setcolor {/i exch def ColorR i get ColorG i get ColorB i get setrgbcolor } def 
+%/usecolor 1 def 
+%--end use color 1
+%--use color 1
+%--end use color 1
+% [] 0 setdash
+% 5 Thickness
+%--use color 1
+%--end use color 1
+\begin{scope}
+\clip (0.000000, 0.000000) rectangle (12.000000, -8.000000);
+% [] 0 setdash
+% [] 0 setdash
+\end{scope}
+\begin{scope}
+\clip (1.500000, -1.000000) rectangle (10.500000, -7.000000);
+\xglobal\definecolor{nspcccccc}{RGB}{204,204,204}
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (1.5,-7)--(2.4,-7)--(2.4,-1)--(1.5,-1)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (2.4,-7)--(3.3,-7)--(3.3,-5.5)--(2.4,-5.5)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (3.3,-7)--(4.2,-7)--(4.2,-5.5)--(3.3,-5.5)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (4.2,-7)--(5.1,-7)--(5.1,-5.5)--(4.2,-5.5)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (5.1,-7)--(6,-7)--(6,-5.25)--(5.1,-5.25)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (6,-7)--(6.9,-7)--(6.9,-4.75)--(6,-4.75)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (6.9,-7)--(7.8,-7)--(7.8,-5.5)--(6.9,-5.5)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (7.8,-7)--(8.7,-7)--(8.7,-5.5)--(7.8,-5.5)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (8.7,-7)--(9.6,-7)--(9.6,-5.5)--(8.7,-5.5)--cycle;
+\filldraw[fill=nspcccccc,draw=black,line width=\nsplw] (9.6,-7)--(10.5,-7)--(10.5,-1)--(9.6,-1)--cycle;
+\end{scope}
+\begin{scope}
+\clip (0.000000, 0.000000) rectangle (12.000000, -8.000000);
+% [] 0 setdash
+% (-0.8) 1050.00 3720.00 0  0.00 [1050.00 3549.00 284.00 170.00] Show
+\draw (2.384000, -7.270000) node[anchor=center]{-0.8};
+\draw[black,line width=\nsplw] (2.384,-7)--(2.384,-6.85);
+\draw[black,line width=\nsplw] (2.836,-7)--(2.836,-6.926);
+% (-0.6) 1502.00 3720.00 0  0.00 [1502.00 3549.00 284.00 170.00] Show
+\draw (3.288000, -7.270000) node[anchor=center]{-0.6};
+\draw[black,line width=\nsplw] (3.288,-7)--(3.288,-6.85);
+\draw[black,line width=\nsplw] (3.74,-7)--(3.74,-6.926);
+% (-0.4) 1954.00 3720.00 0  0.00 [1954.00 3549.00 284.00 170.00] Show
+\draw (4.192000, -7.270000) node[anchor=center]{-0.4};
+\draw[black,line width=\nsplw] (4.192,-7)--(4.192,-6.85);
+\draw[black,line width=\nsplw] (4.644,-7)--(4.644,-6.926);
+% (-0.2) 2406.00 3720.00 0  0.00 [2406.00 3549.00 284.00 170.00] Show
+\draw (5.096000, -7.270000) node[anchor=center]{-0.2};
+\draw[black,line width=\nsplw] (5.096,-7)--(5.096,-6.85);
+\draw[black,line width=\nsplw] (5.548,-7)--(5.548,-6.926);
+% (0) 2955.00 3720.00 0  0.00 [2955.00 3549.00 90.00 170.00] Show
+\draw (6.000000, -7.270000) node[anchor=center]{0};
+\draw[black,line width=\nsplw] (6,-7)--(6,-6.85);
+\draw[black,line width=\nsplw] (6.452,-7)--(6.452,-6.926);
+% (0.2) 3339.00 3720.00 0  0.00 [3339.00 3549.00 225.00 170.00] Show
+\draw (6.903000, -7.270000) node[anchor=center]{0.2};
+\draw[black,line width=\nsplw] (6.904,-7)--(6.904,-6.85);
+\draw[black,line width=\nsplw] (7.356,-7)--(7.356,-6.926);
+% (0.4) 3791.00 3720.00 0  0.00 [3791.00 3549.00 225.00 170.00] Show
+\draw (7.807000, -7.270000) node[anchor=center]{0.4};
+\draw[black,line width=\nsplw] (7.808,-7)--(7.808,-6.85);
+\draw[black,line width=\nsplw] (8.26,-7)--(8.26,-6.926);
+% (0.6) 4243.00 3720.00 0  0.00 [4243.00 3549.00 225.00 170.00] Show
+\draw (8.711000, -7.270000) node[anchor=center]{0.6};
+\draw[black,line width=\nsplw] (8.712,-7)--(8.712,-6.85);
+\draw[black,line width=\nsplw] (9.164,-7)--(9.164,-6.926);
+% (0.8) 4695.00 3720.00 0  0.00 [4695.00 3549.00 225.00 170.00] Show
+\draw (9.615000, -7.270000) node[anchor=center]{0.8};
+\draw[black,line width=\nsplw] (9.616,-7)--(9.616,-6.85);
+% (0) 585.00 3585.00 0  0.00 [585.00 3414.00 90.00 170.00] Show
+\draw (1.260000, -7.000000) node[anchor=center]{0};
+\draw[black,line width=\nsplw] (1.5,-7)--(1.724,-7);
+\draw[black,line width=\nsplw] (1.5,-6.502)--(1.612,-6.502);
+% (0.2) 450.00 3087.00 0  0.00 [450.00 2916.00 225.00 170.00] Show
+\draw (1.125000, -6.004000) node[anchor=center]{0.2};
+\draw[black,line width=\nsplw] (1.5,-6.004)--(1.724,-6.004);
+\draw[black,line width=\nsplw] (1.5,-5.506)--(1.612,-5.506);
+% (0.4) 450.00 2589.00 0  0.00 [450.00 2418.00 225.00 170.00] Show
+\draw (1.125000, -5.008000) node[anchor=center]{0.4};
+\draw[black,line width=\nsplw] (1.5,-5.008)--(1.724,-5.008);
+\draw[black,line width=\nsplw] (1.5,-4.51)--(1.612,-4.51);
+% (0.6) 450.00 2091.00 0  0.00 [450.00 1920.00 225.00 170.00] Show
+\draw (1.125000, -4.012000) node[anchor=center]{0.6};
+\draw[black,line width=\nsplw] (1.5,-4.012)--(1.724,-4.012);
+\draw[black,line width=\nsplw] (1.5,-3.514)--(1.612,-3.514);
+% (0.8) 450.00 1594.00 0  0.00 [450.00 1423.00 225.00 170.00] Show
+\draw (1.125000, -3.018000) node[anchor=center]{0.8};
+\draw[black,line width=\nsplw] (1.5,-3.018)--(1.724,-3.018);
+\draw[black,line width=\nsplw] (1.5,-2.52)--(1.612,-2.52);
+% (1.0) 450.00 1096.00 0  0.00 [450.00 925.00 225.00 170.00] Show
+\draw (1.125000, -2.022000) node[anchor=center]{1.0};
+\draw[black,line width=\nsplw] (1.5,-2.022)--(1.724,-2.022);
+\draw[black,line width=\nsplw] (1.5,-1.524)--(1.612,-1.524);
+% (1.2) 450.00 598.00 0  0.00 [450.00 427.00 225.00 170.00] Show
+\draw (1.125000, -1.026000) node[anchor=center]{1.2};
+\draw[black,line width=\nsplw] (1.5,-1.026)--(1.724,-1.026);
+\draw[black,line width=\nsplw] (1.500000, -1.000000) rectangle (10.500000, -7.000000);
+% [] 0 setdash
+\end{scope}
+\end{tikzpicture}
