@@ -7131,7 +7131,7 @@ static int int_feval( Stack stack, int rhs, int opt, int lhs)
   ret_type = 'r';
   for (i = 0; i<M->mn; i++)
     {
-      if (M->C[0].i != 0.)
+      if (M->C[i].i != 0.)
         {
           ret_type = 'c';
           break;
