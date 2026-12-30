@@ -358,7 +358,7 @@ function ilib_gen_Make_win32(name,tables,files,libs,Makename,with_gateway,ldflag
   end
   fprintf(fd,"\n# added libraries \n");
   fprintf(fd,"OTHERLIBS = ");
-  for x=libs(:)' do fprintf(fd," %s.ilib",x);end
+  for x=libs(:)' do fprintf(fd," %s.lib",x);end
   fprintf(fd,"\n");
   fprintf(fd,"!include $(SCIDIR1)\\config\\Makefile.incl.mak\n");
   fprintf(fd,"CFLAGS = $(CC_OPTIONS) -DFORDLL -I""$(SCIDIR)/include"""+...
