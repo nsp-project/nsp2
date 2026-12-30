@@ -1,0 +1,93 @@
+% -*- mode: latex -*-
+\mansection{portrait}
+\begin{mandesc}
+  \short{portrait}{2D phase portrait of a dynamical system}\\ % @mandesc@
+\end{mandesc}
+%-- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+  portrait()
+  portrait(f,odem=,xdim=,npts=,farrow=,pinit=,iso=,ngrid=,field=,colored=,edit=)
+\end{verbatim}
+\end{calling_sequence}
+%-- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{f}: the vector field, a function \verb!xdot=f(t,x)! where \verb!x!
+    and \verb!xdot! are column vectors of size 2. It is the only argument which
+    is not named.
+    \vname{odem}: \verb!'default'!, the name of an \verb!ode! solver, or
+    \verb!'discrete'! for the discrete time system \verb!x(k+1)=f(t,x(k))!.
+    \vname{xdim}: \verb![xmin,ymin,xmax,ymax]!, the graphic frame. Default
+    \verb![-1,-1,1,1]!.
+    \vname{npts}: \verb![n,step]!, a trajectory is computed at the times
+    \verb!0:step:n*step!. Default \verb![100,0.1]!.
+    \vname{farrow}: \verb!'t'! to draw arrows on the trajectories (default
+    \verb!'f'!).
+    \vname{pinit}: initial points of trajectories, one point per column.
+    \vname{iso}: boolean, same scale on both axes (default \verb!%t!).
+    \vname{ngrid}: \verb![nx,ny]!, size of the grid of the vector field
+    (default \verb![10,10]!).
+    \vname{field}: boolean, draws the vector field (default \verb!%t!).
+    \vname{colored}: boolean, the color of the arrows depends on the norm of
+    the field, as with \verb!champ1! (default \verb!%f!).
+    \vname{edit}: boolean, interactive window (default \verb!%t!).
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+  \verb!portrait! draws the vector field of a two dimensional dynamical system
+  \verb!dx/dt=f(t,x)! and some of its trajectories. A trajectory is cut when it
+  leaves the frame. Without any argument a demonstration is run: its code is
+  printed and executed.
+
+  With \verb!edit=%t! a new graphic window is opened and the function returns
+  when this window is closed. A left click in the drawing starts a trajectory
+  at the clicked point, and the coordinates of the pointer are shown above the
+  drawing.
+
+  With \verb!edit=%f! the portrait, with the trajectories given by
+  \verb!pinit!, is drawn in the current graphic window, which is not cleared,
+  and the function returns at once.
+
+  \paragraph{Buttons}
+  Their names are shown by their tooltips.
+  \begin{itemize}
+  \item \emph{Vector field} on or off;
+  \item \emph{Colored vector field};
+  \item \emph{1:1}: same scale on both axes;
+  \item \emph{Grid}: size of the grid of the vector field;
+  \item \emph{Frame}: the boundaries \verb!xmin!, \verb!ymin!, \verb!xmax!,
+    \verb!ymax!;
+  \item \emph{Number of points and time step};
+  \item \emph{New initial point}, given by its coordinates;
+  \item \emph{Continue}: the last trajectory is extended, unless it has left
+    the frame;
+  \item \emph{Erase} the trajectories.
+  \end{itemize}
+\end{mandescription}
+%--example
+\begin{examples}
+  \noindent A system with a limit cycle
+  \begin{mintednsp}{nsp}
+    function xdot=f(t,x)
+      xdot=[0,-1;1,0]*x + 0.1*(1-x'*x)*x;
+    endfunction
+    portrait(f,xdim=[-2,-2,2,2],npts=[600,0.1],pinit=[0.1,1.8;0,1.8]);
+  \end{mintednsp}
+  \noindent A predator prey model, drawn without the interactive window
+  \begin{mintednsp}{nsp}
+    function y=f(t,x)
+      y=[0.8*x(1)*(1 - 0.5*x(2)); 0.2*x(2)*(x(1)-3)];
+    endfunction
+    portrait(f,xdim=[0,0,6,6],pinit=[4;3],iso=%f,colored=%t,edit=%f);
+  \end{mintednsp}
+\end{examples}
+%-- see also
+\begin{manseealso}
+  \manlink{champ}{champ} \manlink{ode}{ode}
+\end{manseealso}
+%-- Author
+\begin{authors}
+  J.-Ph. C.
+\end{authors}
