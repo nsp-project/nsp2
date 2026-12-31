@@ -46,9 +46,11 @@ bin/nsp-nowin.exe : bin/libnsp.dll.a src/interp/lsci.o $(RES) | scilex-lib
 
 SHAREDWIN32=@SHAREDWIN32@
 
+# without a LIBRARY line in the .def, the dll name recorded in the .lib is empty
 ifeq ($(SHAREDWIN32),shared-win32-and-lib)
 NSP_LIB_CMD=echo "creation of bin/libnsp.lib"; \
-	cd bin && @LIBEXE@ /machine:@TARGET_MACHINE@ /def:libnsp.def /out:libnsp.lib
+	cd bin && (echo 'LIBRARY "libnsp.dll"'; cat libnsp.def) > libnsp-lib.def && \
+	@LIBEXE@ /machine:@TARGET_MACHINE@ /def:libnsp-lib.def /out:libnsp.lib && rm -f libnsp-lib.def
 else
 NSP_LIB_CMD=echo "Warning: creation of bin/libnsp.lib cannot be done lib.exe is missing"
 endif

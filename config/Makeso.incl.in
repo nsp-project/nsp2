@@ -161,7 +161,10 @@ endif
 
 $(LIBRARY_NAME).lib: $(LIBRARY_NAME).la $(LIBRARY_NAME).def
 ifneq ($(strip $(LIBEXE)),)
-	@$(LIBEXE) /machine:$(TARGET_MACHINE) /def:$(LIBRARY_NAME).def /out:$(LIBRARY_NAME).lib
+# without a LIBRARY line the dll name recorded in the .lib is empty
+	@(echo 'LIBRARY "$(LIBRARY_NAME).dll"'; cat $(LIBRARY_NAME).def) > $(LIBRARY_NAME)-lib.def
+	@$(LIBEXE) /machine:$(TARGET_MACHINE) /def:$(LIBRARY_NAME)-lib.def /out:$(LIBRARY_NAME).lib
+	@$(RM) $(LIBRARY_NAME)-lib.def
 else
 	@echo "Warning: $(LIBRARY_NAME).lib not created (neither llvm-lib nor lib.exe found)"
 endif
