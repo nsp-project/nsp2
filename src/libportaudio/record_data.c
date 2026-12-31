@@ -146,7 +146,7 @@ static void record_data(thread_data *data)
       for( i=0; i< data->M->mn; i++ ) data->M->F[i]=0;
     }
 
-  if ((err = Pa_Initialize()) != paNoError ) goto error;
+  if ((err = nsp_pa_initialize()) != paNoError ) goto error;
 
   if ( data->i_device== -1)
     istream_p.device = Pa_GetDefaultInputDevice();

@@ -31,9 +31,6 @@
 #include <nsp/interf.h>
 #include "pansp.h"
 #include <nsp/gtksci.h>
-#if defined(__linux__)
-#include <fcntl.h>
-#endif
 
 /* transmited data to callback */
 
@@ -144,25 +141,6 @@ static int cb_playfile( const void *inputBuffer, void *outputBuffer,
 }
 
 
-/* remove messages given by Pa_Initialize 
- * but keep error detection 
- */
-
-static PaError Pa_Initialize_wrapper(void)
-{
-  PaError err;
-#if defined(__linux__)
-  int saved_stderr = dup(STDERR_FILENO);
-  int devnull = open("/dev/null", O_RDWR);
-  dup2(devnull, STDERR_FILENO);  // Replace standard out
-#endif
-  err = Pa_Initialize();
-#if defined(__linux__)
-  dup2(saved_stderr, STDERR_FILENO);
-#endif
-  return err;
-}
-
 /* play a wav file. data read by libsndfile.
  */
 
@@ -176,7 +154,7 @@ static void playfile(thread_data *data)
 
   data->err=OK;
   
-  if ((err = Pa_Initialize_wrapper()) != paNoError)
+  if ((err = nsp_pa_initialize()) != paNoError)
     {
       data->pa_print("Error: in portaudio, %s\n",Pa_GetErrorText(err));
       data->err=FAIL; goto end;

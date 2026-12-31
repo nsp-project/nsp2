@@ -496,7 +496,7 @@ static void nsp_paobj_open(NspPa *P)
   
   P->pa->err=OK;
 
-  if ((err = Pa_Initialize()) != paNoError)
+  if ((err = nsp_pa_initialize()) != paNoError)
     {
       Scierror("Error: in portaudio, %s\n",Pa_GetErrorText(err));
       P->pa->err=FAIL; goto end;

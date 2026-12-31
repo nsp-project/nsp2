@@ -119,7 +119,7 @@ static void play_data_nocb(thread_data *data)
   
   data->err=OK;
 
-  if ((err = Pa_Initialize()) != paNoError)
+  if ((err = nsp_pa_initialize()) != paNoError)
     {
       Scierror("Error: in portaudio, %s\n",Pa_GetErrorText(err));
       data->err=FAIL; goto end;

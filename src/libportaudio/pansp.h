@@ -93,6 +93,7 @@ typedef enum { NSP_PA_ACTIVE , NSP_PA_END,  NSP_PA_INACTIVE } nsp_pa_status;
 
 
 gint timeout_portaudio (void *data);
+extern PaError nsp_pa_initialize(void);
 extern void controlC_handler(int sig);
 extern void controlC_handler_portaudio(int sig);
 extern void nsp_pa_stop(void);
