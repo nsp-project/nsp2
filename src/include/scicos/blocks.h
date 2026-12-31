@@ -367,6 +367,8 @@ extern void time_delay (scicos_block *block,int flag);
 extern void cscope (scicos_block *block,int flag);
 extern void cmscope (scicos_block *block,int flag);
 extern void dmscope (scicos_block *block,int flag);
+extern void readsnd (scicos_block *block,int flag);
+extern void writesnd (scicos_block *block,int flag);
 extern void satur (scicos_block *block,int flag);
 extern void step_func (scicos_block *block,int flag);
 extern void integral_func (scicos_block *block,int flag);
@@ -1049,6 +1051,7 @@ scicos_block_table  tabsim[] ={
   {"ratelimiter",(ScicosF) scicos_ratelimiter_block},
   /* {"readau",(ScicosF) readau}, */
   {"readau",(ScicosF) scicos_readau_block},
+  {"readsnd",(ScicosF) readsnd},
   /* {"readc",(ScicosF) readc}, */
   {"readc",(ScicosF) scicos_readc_block},
   /*  {"readf",(ScicosF) F2C(readf)}, */
@@ -1179,6 +1182,7 @@ scicos_block_table  tabsim[] ={
   /* {"variable_delay",(ScicosF) variable_delay}, */
   {"whileiterator",(ScicosF) whileiterator},
   {"writeau",(ScicosF) scicos_writeau_block},
+  {"writesnd",(ScicosF) writesnd},
   /* {"writeau",(ScicosF) writeau}, */
   {"writec",(ScicosF) scicos_writec_block},
   /* {"writec",(ScicosF) writec}, */
