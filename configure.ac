@@ -2447,7 +2447,7 @@ if test "$man_sty$PDFLATEX_PROG$MAKEINDEX_PROG" = "yesyesyes"; then
    HAVE_MAN_PDF=yes
 fi
 if test "$HAVE_MAN_HTML$HAVE_MAN_PDF" != "yesyes"; then
-   AC_MSG_WARN([the manual cannot be built: install texlive-latex-extra and texlive-extra-utils (Debian/Ubuntu)])
+   AC_MSG_WARN([the manual cannot be built: install texlive-latex-extra and texlive-extra-utils (Debian/Ubuntu), for Fedora see README.md])
 fi
 
 # for summary file

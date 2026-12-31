@@ -100,7 +100,7 @@ examples.
 ## Building on Fedora
 
 The packages equivalent to the Debian/Ubuntu list above (tested with
-Fedora 45, GTK4 and GTK3; the tools for the manual are not included):
+Fedora 45, GTK4 and GTK3; for the manual see below):
 
 ```bash
 sudo dnf install \
@@ -118,6 +118,19 @@ sudo dnf install \
 
 With `--with-gtk3`, replace the GTK packages by `gtk3-devel`,
 `gtksourceview4-devel`, `webkit2gtk4.1-devel` and add `vte291-devel`.
+
+To build the manual (see [Building the manual](#building-the-manual); this
+list has not been tested on Fedora yet):
+
+```bash
+sudo dnf install \
+  texlive-latex texlive-make4ht texlive-tex4ht texlive-makeindex python3 \
+  'tex(a4wide.sty)' 'tex(tcolorbox.sty)' 'tex(upquote.sty)' \
+  'tex(moreverb.sty)' 'tex(xstring.sty)' 'tex(fancyvrb.sty)' \
+  'tex(xcolor.sty)' 'tex(hyperref.sty)' 'tex(amsmath.sty)' \
+  'tex(amsfonts.sty)' 'tex(ifplatform.sty)' 'tex(lineno.sty)' \
+  'tex(newfloat.sty)'
+```
 
 ## running nsp 
 
