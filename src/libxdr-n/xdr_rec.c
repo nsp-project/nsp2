@@ -54,6 +54,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <errno.h>
 
 #include <rpc/types.h>
@@ -244,7 +245,7 @@ xdrrec_getlong(XDR * xdrs,long * lp)
 
 	/* first try the inline, fast case */
 	if ((rstrm->fbtbc >= sizeof(int32_t)) &&
-		(((long)rstrm->in_boundry - (long)buflp) >= sizeof(int32_t))) {
+		((rstrm->in_boundry - (char *)(void *)buflp) >= (ptrdiff_t)sizeof(int32_t))) {
 		*lp = (long)ntohl((u_int32_t)(*buflp));
 		rstrm->fbtbc -= sizeof(int32_t);
 		rstrm->in_finger += sizeof(int32_t);
@@ -311,8 +312,7 @@ xdrrec_putbytes(XDR * xdrs, const char * addr,u_int len)
 	size_t current;
 
 	while (len > 0) {
-		current = (size_t)((u_long)rstrm->out_boundry -
-		    (u_long)rstrm->out_finger);
+		current = (size_t)(rstrm->out_boundry - rstrm->out_finger);
 		current = (len < current) ? len : current;
 		memmove(rstrm->out_finger, addr, current);
 		rstrm->out_finger += current;
@@ -503,12 +503,11 @@ xdrrec_endofrecord(XDR * xdrs, bool_t  sendnow)
 	u_long len;  /* fragment length */
 
 	if (sendnow || rstrm->frag_sent ||
-		((u_long)rstrm->out_finger + sizeof(u_int32_t) >=
-		(u_long)rstrm->out_boundry)) {
+		(rstrm->out_boundry - rstrm->out_finger <= (ptrdiff_t)sizeof(u_int32_t))) {
 		rstrm->frag_sent = FALSE;
 		return (flush_out(rstrm, TRUE));
 	}
-	len = (u_long)(rstrm->out_finger) - (u_long)(rstrm->frag_header) -
+	len = (u_long)(rstrm->out_finger - (char *)(void *)rstrm->frag_header) -
 	   sizeof(u_int32_t);
 	*(rstrm->frag_header) = htonl((u_int32_t)len | LAST_FRAG);
 	rstrm->frag_header = (u_int32_t *)(void *)rstrm->out_finger;
@@ -625,12 +624,11 @@ static bool_t
 flush_out(	RECSTREAM * rstrm,	bool_t  eor)
 {
 	u_int32_t eormask = (eor == TRUE) ? LAST_FRAG : 0;
-	u_int32_t len = (u_int32_t)((u_long)(rstrm->out_finger) - 
-		(u_long)(rstrm->frag_header) - sizeof(u_int32_t));
+	u_int32_t len = (u_int32_t)(rstrm->out_finger -
+		(char *)(void *)rstrm->frag_header - sizeof(u_int32_t));
 
 	*(rstrm->frag_header) = htonl(len | eormask);
-	len = (u_int32_t)((u_long)(rstrm->out_finger) - 
-	    (u_long)(rstrm->out_base));
+	len = (u_int32_t)(rstrm->out_finger - rstrm->out_base);
 	if ((*(rstrm->writeit))(rstrm->tcp_handle, rstrm->out_base, (int)len)
 		!= (int)len)
 		return (FALSE);
@@ -650,7 +648,7 @@ fill_input_buf(	RECSTREAM * rstrm)
 		return FALSE;
 
 	where = rstrm->in_base;
-	i = (u_int32_t)((u_long)rstrm->in_boundry % BYTES_PER_XDR_UNIT);
+	i = (u_int32_t)((uintptr_t)rstrm->in_boundry % BYTES_PER_XDR_UNIT);
 	where += i;
 	len = (u_int32_t)(rstrm->in_size - i);
 	if ((len = (*(rstrm->readit))(rstrm->tcp_handle, where, len)) == -1)
@@ -675,8 +673,7 @@ get_input_bytes(	RECSTREAM *rstrm,	char * addr, 	int len)
 	}
 
 	while (len > 0) {
-		current = (size_t)((long)rstrm->in_boundry -
-		    (long)rstrm->in_finger);
+		current = (size_t)(rstrm->in_boundry - rstrm->in_finger);
 		if (current == 0) {
 			if (! fill_input_buf(rstrm))
 				return (FALSE);
@@ -722,8 +719,7 @@ skip_input_bytes(	RECSTREAM * rstrm,	long  cnt)
 	u_int32_t current;
 
 	while (cnt > 0) {
-		current = (size_t)((long)rstrm->in_boundry - 
-		    (long)rstrm->in_finger);
+		current = (size_t)(rstrm->in_boundry - rstrm->in_finger);
 		if (current == 0) {
 			if (! fill_input_buf(rstrm))
 				return (FALSE);
