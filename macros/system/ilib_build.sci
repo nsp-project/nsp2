@@ -12,19 +12,11 @@ function ilib_build(ilib_name,table,files,libs,...
   if verbose then printf('   generate a Makefile: %s\n',makename);end
   if isempty(table) then with_gateway=%f ; else with_gateway=%t ;end 
   ilib_gen_Make(ilib_name,table,files,libs,makename,with_gateway,ldflags,cflags,fflags);
-  // a little trick here: all the previous functions generate files
-  // using the current_exec_dir which is not the case for ilib_compile
-  // thus we change the path of makefile to compile in the proper
-  // directory.
-  makename_k = makename;
-  if file('pathtype',makename)=='relative' then 
-    makename = file('join',[file('split',get_current_exec_dir(absolute=%t));makename]);
-  end
   if compile then 
     if verbose then printf('   running the makefile: %s\n',makename);end
     ilib_compile(ilib_name,makename,files,verbose=verbose);
   else
-    if verbose then printf('   you need to manually run the makefile: %s\n',makename_k);end
+    if verbose then printf('   you need to manually run the makefile: %s\n',makename);end
   end
 endfunction
 
@@ -476,8 +468,9 @@ function [libn,ok]=ilib_compile(lib_name,makename,files,verbose=%t)
 // call make for target files or objects depending on OS and compilers
 // if files is given the make is performed on each 
 // target contained in files then a whole make is performed 
-// makename can be a path leading to a Makefile in that case 
-// a chdir is performed before running Makefile 
+// makename can be a path leading to a Makefile: make is run in 
+// its directory. A relative path is relative to the current exec 
+// directory, where the files are generated. 
 //-------------------------------------------------
   ok=%t,
   if nargin < 3 || isempty(files) then files=m2s([]); end 
@@ -487,11 +480,12 @@ function [libn,ok]=ilib_compile(lib_name,makename,files,verbose=%t)
   end
   // if necessary detect win32 compilers 
   msvc_configure();
-  oldpath=getcwd();
+  if file('pathtype',makename)=='relative' then 
+    makename = file('join',[file('split',get_current_exec_dir(absolute=%t));makename]);
+  end
   [make_command,lib_name_make,lib_name,path,makename,files]= ...
       ilib_compile_get_names(lib_name,makename,files)  
-  if path=="." then path = "./";end 
-  if path<>"" && path<>"./" then chdir(path);  end 
+  // do not use chdir: it would also change the current exec directory 
   // the name of the shared lib
   try 
     libn= file('join',[path,lib_name_make]);
@@ -505,7 +499,7 @@ function [libn,ok]=ilib_compile(lib_name,makename,files,verbose=%t)
       strc = catenate(str,sep=" ");
       if verbose then printf('   '+strc + '\n');end
       //ok = ilib_spawn_sync(str);
-      [ok,stdout,stderr,msgerr,exitst]=ilib_spawn_sync(str);
+      [ok,stdout,stderr,msgerr,exitst]=ilib_spawn_sync(str,path);
       stderr=strsubst(stderr,'%','%%');stdout=strsubst(stdout,'%','%%');
       stdout = catenate(stdout,sep="   ");
       if ~ok then
@@ -537,7 +531,7 @@ function [libn,ok]=ilib_compile(lib_name,makename,files,verbose=%t)
       strc=  catenate(str,sep=" ");
       if verbose then printf('   '+strc + '\n');end
       //ok = ilib_spawn_sync(str);
-      [ok,stdout,stderr,msgerr,exitst]=ilib_spawn_sync(str);
+      [ok,stdout,stderr,msgerr,exitst]=ilib_spawn_sync(str,path);
       stderr=strsubst(stderr,'%','%%');stdout=strsubst(stdout,'%','%%');
       stdout = catenate(stdout,sep="   ");
       if ~ok then
@@ -550,8 +544,6 @@ function [libn,ok]=ilib_compile(lib_name,makename,files,verbose=%t)
     end
   catch 
     printf('%s',catenate(lasterror()));
-  finally
-    chdir(oldpath); 
   end
 endfunction
 
@@ -607,7 +599,7 @@ function [make_command,lib_name_make,lib_name,path,makename,files]=ilib_compile_
   end
 endfunction 
 
-function [ok,stdout,stderr,msgerr,exitst]=ilib_spawn_sync(str);
+function [ok,stdout,stderr,msgerr,exitst]=ilib_spawn_sync(str,wd);
   ok=%t
   msok = msvc_configure();
   if msok=='unknown' then
@@ -620,14 +612,14 @@ function [ok,stdout,stderr,msgerr,exitst]=ilib_spawn_sync(str);
        else
           setenv('PKG_CONFIG_PATH','/mingw32/lib/pkgconfig:/mingw32/share/pkgconfig');
        end
-       [ok,stdout,stderr,msgerr,exitst]=spawn_sync(str);
+       [ok,stdout,stderr,msgerr,exitst]=spawn_sync(str,wd=wd);
        xpause(0,%t);
        return;
     else
        // compilation on unix machine ?
        // for cross compilation prefer  w32mode=%f
        // ok=spawn_sync(str, w32mode=%f);
-       [ok,stdout,stderr,msgerr,exitst]=spawn_sync(str, w32mode=%f);
+       [ok,stdout,stderr,msgerr,exitst]=spawn_sync(str,wd=wd,w32mode=%f);
        xpause(0,%t);
        return;
     end
@@ -645,7 +637,7 @@ function [ok,stdout,stderr,msgerr,exitst]=ilib_spawn_sync(str);
     // This is usefull on windows to prevent 
     // console popup and properly get nmake output.
     //ok=spawn_sync(str)
-    [ok,stdout,stderr,msgerr,exitst]=spawn_sync(str);
+    [ok,stdout,stderr,msgerr,exitst]=spawn_sync(str,wd=wd);
     xpause(0,%t);
   else
     // this should give the same behaviour as above 
