@@ -1103,4 +1103,4 @@ static int nsp_getbounds_polyline(NspGraphic *Obj,double *bounds)
   return TRUE;
 }
 
-#line 1094 "polyline.c"
+#line 1107 "polyline.c"

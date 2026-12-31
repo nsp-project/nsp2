@@ -399,7 +399,7 @@ static int int_call(Stack stack, int rhs, int opt, int lhs)
 		   (i-2)/3 +1 );
 	    return RET_BUG;
 	  }
-      if ( inpos <= 0 || inpos > MAXPAR) 
+      if ( inpos <= 0 || inpos >= MAXPAR) 
 	{
 	  Scierror("Error: input position %d for variable %d\n",inpos,
 		   (i-2)/3 +1 );
@@ -428,7 +428,7 @@ static int int_call(Stack stack, int rhs, int opt, int lhs)
 	{
 	  /* output argument is only specified by its position in the input list */
 	  if (GetScalarInt(stack,i,&pos1) == FAIL) return RET_BUG;
-	  if ( pos1 <= 0 || pos1 > MAXPAR) 
+	  if ( pos1 <= 0 || pos1 >= MAXPAR) 
 	    {
 	      Scierror("Error: Output variable %d is given by its input position (%d)\n",
 		       outarg+1,pos1);
@@ -470,7 +470,7 @@ static int int_call(Stack stack, int rhs, int opt, int lhs)
 	  /* M gives output size */
 	  if (GetScalarInt(stack,i+1,&pos1) == FAIL) return RET_BUG;
 	  if ((Type = GetString(stack,i+2))== NULL) return RET_BUG;
-	  if ( pos1 <= 0 || pos1 > MAXPAR) 
+	  if ( pos1 <= 0 || pos1 >= MAXPAR) 
 	    {
 	      Scierror("Error: Output variable %d is given by a position (%d)\n",
 		       outarg+1,pos1);
@@ -495,17 +495,17 @@ static int int_call(Stack stack, int rhs, int opt, int lhs)
 	      /* Create new variable */
 	      NspSMatrix *S;
 	      NspMatrix *Loc;
-	      char *lstr;
 	      switch (Type[0])
 		{
 		case 'c' :
-		  /* A revoir pour faire plus court  XXXXX */
-		  if ((S=nsp_smatrix_create_with_length(NVOID,1,1,M->mn)) == NULLSMAT ) return RET_BUG;
-		  NthObj(rhs+newout) = (NspObject *) S;
-		  if ((lstr =new_nsp_string_n(M->mn)) == (nsp_string) 0) 
-		    return RET_BUG;
-		nsp_string_destroy(&(S->S[0] ));
-		  Data = (void *) S->S[0];
+		  {
+		    /* a string with room for m*n characters */
+		    int len = Max((int) M->R[0],0)*Max((int) M->R[1],0);
+		    if ((S=nsp_smatrix_create_with_length(NVOID,1,1,len)) == NULLSMAT ) return RET_BUG;
+		    memset(S->S[0],0,len+1);
+		    NthObj(rhs+newout) = (NspObject *) S;
+		    Data = (void *) S->S[0];
+		  }
 		  break;
                 case 'r' :
                 case 'f' :
@@ -538,7 +538,17 @@ static int int_call(Stack stack, int rhs, int opt, int lhs)
     }
   /* Calling the interfaced routine */
   count_ref = 0;
-  for ( i= 1 ; i <= rhs ; i++) if (posi[i] != 0) count_ref++;
+  for ( i= 1 ; i < MAXPAR ; i++) 
+    if (posi[i] != 0) 
+      {
+	/* the positions must be 1,2,...,n without holes */
+	if ( i != count_ref+1 )
+	  {
+	    Scierror("Error: no variable given for argument %d of %s\n",count_ref+1,Fname);
+	    return RET_BUG;
+	  }
+	count_ref++;
+      }
   switch (count_ref) 
     {
     case 1: ((f1 *) f)(ref[1]); break;

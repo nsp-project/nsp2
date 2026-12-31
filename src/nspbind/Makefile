@@ -1,6 +1,8 @@
 SHELL=/bin/sh
 
-all:
+all: build install
+
+build:
 	dune build
 
 clean:
