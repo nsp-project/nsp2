@@ -248,3 +248,9 @@ TAG_VERSION=1_5_pre
 
 tag	:
 	cvs rtag -F -r HEAD nsp_version_$(TAG_VERSION)  nsp2
+
+# git pull
+
+pull :
+	@git pull;cd toolboxes; make up_release
+
