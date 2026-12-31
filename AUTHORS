@@ -25,12 +25,12 @@ Main contributors
 Authors of macros and interfaces
 --------------------------------
 
-  C. Bunks, G. Le Vey (INRIA)          signal processing
-  Serge Steer (INRIA)                  control and various macros
-  Enrico Segre                         egraphics
-  Stéphane Mottelet                    plotlib
-  Paola Boito                          polynomials
-  Kai Habel                            Qhull interface and macros
+  Carey Bunks, Georges Le Vey (INRIA)        signal processing
+  Serge Steer, François Delebecque (INRIA)   control and various macros
+  Enrico Segre                               egraphics
+  Stéphane Mottelet                          plotlib
+  Paola Boito                                polynomials
+  Kai Habel                                  Qhull interface and macros
 
 Code coming from Scilab is Copyright INRIA.
 
@@ -50,3 +50,18 @@ Tools
 
   Since November 2026, updates of nsp are made with the help of Claude, the
   AI assistant of Anthropic (through Claude Code).
+
+Authors of Nsp toolboxes
+========================
+
+Toolboxes shipped with the nsp packages.
+
+  scicos-4.4     Ramine Nikoukhah, Serge Steer, Masoud Najafi, Fady Nassif
+                 (INRIA), Jean-Philippe Chancelier, Alan Layec, Benoit Bayol,
+                 Rachid Djenidi; other block authors are named in the files.
+  compilers      Modelica compiler: Sébastien Furic, Imagine S.A., LMS-Imagine and
+                 INRIA Metalau; Jean-Philippe Chancelier, Pierre Weis
+  codegen-peval  Jean-Philippe Chancelier (Cermics/ENPC),
+                 Ramine Nikoukhah (Altair Engineering)
+  distmesh       Per-Olof Persson (DistMesh, Copyright 2004-2012),
+                 nsp version by Jean-Philippe Chancelier
