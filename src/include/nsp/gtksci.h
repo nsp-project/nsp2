@@ -3,6 +3,8 @@
 
 /* about.c */ 
 extern void create_nsp_about (void); 
+/* nickname and date of the build */
+extern const char nsp_build_info[];
 extern struct _GdkPixbuf *nsp_gtksci_pixbuf(const char *name);
 extern void nsp_console_zoom(int how);
 struct _GdkRGBA;

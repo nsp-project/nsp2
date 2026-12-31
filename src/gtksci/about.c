@@ -26,6 +26,9 @@
 #include <nsp/nsp.h>
 #include <nsp/gtksci.h>
 #include "nsp-resources.h"
+#include "build-info.h"
+
+const char nsp_build_info[] = NSP_BUILD_INFO;
 
 void create_nsp_about(void)
 {
@@ -78,7 +81,8 @@ void create_nsp_about(void)
   /* gtk_about_dialog_set_url_hook (activate_url, NULL, NULL);*/
   gtk_show_about_dialog (NULL,/*GTK_WINDOW (window),*/
 			 "program-name", "Nsp",
-			 "version", PACKAGE_VERSION,
+			 "version", PACKAGE_VERSION " (" NSP_BUILD_INFO ")",
+			 "comments", "Scientific computation software",
 			 "copyright", "(C) 1998-2026 Jean-Philippe Chancelier (Enpc/Cermics) and contributors",
 			 "license", license,
 			 "website", "https://jpc-cermics.github.io/nsp",

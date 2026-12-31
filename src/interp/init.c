@@ -648,8 +648,8 @@ static void strip_blank(char *source)
 
 static void nsp_print_banner(void)
 {
-  Sciprintf("%s, Copyright (C) 1998-2026 Jean-Philippe Chancelier (Enpc/Cermics)\n"
+  Sciprintf("%s (%s)\nCopyright (C) 1998-2026 Jean-Philippe Chancelier (Enpc/Cermics)\n"
 	    "and contributors.\n"
 	    "Free software under the GNU GPL version 2 or later, "
-	    "with ABSOLUTELY NO WARRANTY.\n\n", NSP_VERSION);
+	    "with ABSOLUTELY NO WARRANTY.\n\n", NSP_VERSION, nsp_build_info);
 }

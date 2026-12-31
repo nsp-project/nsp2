@@ -3,3 +3,4 @@
 Makefile
 helpbrowser
 *.o
+build-info.h

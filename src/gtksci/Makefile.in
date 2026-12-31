@@ -52,7 +52,21 @@ edit.o: gtksourceview.c
 
 testtext1.o : ../include/nsp/nspthreads.h
 threads.o :  ../include/nsp/nspthreads.h
-about.o : nsp-resources.h
+about.o : nsp-resources.h build-info.h
+
+# nickname (first line of config/nickname) and date of the build, shown
+# in the about dialog. build-info.h is only rewritten when they change.
+
+build-info.h : FORCE
+	@nick=`head -n 1 $(SCIDIR)/config/nickname 2>/dev/null | tr -d '"\\\\\r'`; \
+	info=`date +%Y-%m-%d`; test -z "$$nick" || info="$$nick, $$info"; \
+	echo "#define NSP_BUILD_INFO \"$$info\"" > $@.tmp; \
+	if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
+
+FORCE :
+
+distclean::
+	@$(RM) build-info.h
 
 # images compiled in nsp (nsp-resources.c and nsp-resources.h are
 # committed: regenerate them with make resources after changing
