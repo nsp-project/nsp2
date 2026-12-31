@@ -1,0 +1,40 @@
+% -*- mode: latex -*-
+\mansection{show\_png}
+\begin{mandesc}
+  \shortunder{show\_png}{show_png}{show a png file}\\
+\end{mandesc}
+%-- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+  show_png(filename)
+  window=show_png(filename)
+\end{verbatim}
+\end{calling_sequence}
+%-- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{filename}: string, name of the png file.
+    \vname{window}: the GTK window which shows the image.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+  The image of the file is shown in a new window, which is not a graphic
+  window. It can be closed with \verb!window.destroy[]!.
+
+  In the Jupyter kernel, \verb!show_png! shows the image in the cell instead
+  and returns nothing.
+\end{mandescription}
+
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    fname=file('join',[getenv('NSP_TMPDIR');'sin.png']);
+    x=0:0.1:6; plot2d(x,sin(x));
+    xs2png(xget('window'),fname);
+    show_png(fname);
+  \end{mintednsp}
+\end{examples}
+
+\begin{manseealso}
+  \manlink{xinit}{xinit}
+\end{manseealso}
