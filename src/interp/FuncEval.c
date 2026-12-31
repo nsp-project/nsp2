@@ -1110,6 +1110,8 @@ static int  MacroEval_Base(NspObject *OF, Stack stack, int first, int rhs, int o
 	    {
 	      int stop;
 	      nsp_error_message_show();
+	      /* no pause when called under exec(...,pausecatch=%t) */
+	      if ( stack.val->pause == FALSE ) return RET_BUG;
 	      Sciprintf("\tEntering a pause in function %s\n",Feval->next->O);
 	      inc_pause_prompt();
 	      stop= nsp_parse_eval_from_std(1);
