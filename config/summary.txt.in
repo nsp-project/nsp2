@@ -19,6 +19,8 @@ gobject-introspection..:@HAVE_GI@
 epoxy support..........:@HAVE_EPOXY@
 qhull support..........:@HAVE_QHULL@
 man vizualization......:@MAN_VIZUALIZATION@
+html manual can be built:@HAVE_MAN_HTML@
+pdf manual can be built.:@HAVE_MAN_PDF@
 
 Managed by pkg-config..:@GTK_PKGS_CFLAGS@
 Lapack and Blas........:@LAPACK_LIBS@ @BLAS_LIBS@

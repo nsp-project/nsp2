@@ -75,6 +75,28 @@ GTK4 (>= 4.10, with `libgtksourceview-5-dev`) is the default. To build with GTK3
 instead, use `./configure --with-gtk3` (or `--without-gtk4`), with
 `libgtksourceview-4-dev`.
 
+### Building the manual
+
+The manual is not built by `make`. It needs:
+
+```bash
+sudo apt install texlive-latex-extra texlive-extra-utils
+```
+
+`texlive-latex-extra` provides the LaTeX styles (`tcolorbox`, `upquote`,
+...) and `texlive-extra-utils` provides `make4ht`; their dependencies bring
+`pdflatex`, `tex4ht`, `makeindex` and `python3`. `configure` reports whether
+the manual can be built.
+
+nsp must be compiled first, since `bin/nsp` is used to highlight the
+examples.
+
+| Target | Command |
+|---|---|
+| HTML manual | `cd man/html && make` |
+| A single page (path relative to `man/src`) | `cd man/html-one && make MANPAGE=model/model.tex` |
+| PDF manual | `cd man/pdf && make` |
+
 ## Building on Fedora
 
 The packages equivalent to the Debian/Ubuntu list above (tested with

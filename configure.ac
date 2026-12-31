@@ -2411,8 +2411,49 @@ AC_SUBST(GTK3_BINDINGS)
 AC_SUBST(GTK_INCLUDES)
 AC_SUBST(VTE_PKG)
 
+#########################
+## tools for building the manual (optional)
+## man/html needs make4ht, man/pdf needs pdflatex
+#########################
+
+AC_CHECK_PROG([MAKE4HT_PROG], [make4ht], [yes], [no])
+AC_CHECK_PROG([PDFLATEX_PROG], [pdflatex], [yes], [no])
+AC_CHECK_PROG([MAKEINDEX_PROG], [makeindex], [yes], [no])
+AC_CHECK_PROG([KPSEWHICH_PROG], [kpsewhich], [yes], [no])
+# used by man/html/mathml_fix.py
+AC_CHECK_PROG([PYTHON3_PROG], [python3], [yes], [no])
+
+# LaTeX style files used by both manuals
+man_sty=no
+if test "$KPSEWHICH_PROG" = "yes"; then
+   man_sty=yes
+   for nsp_sty in a4wide tcolorbox upquote moreverb xstring; do
+      AC_MSG_CHECKING([for $nsp_sty.sty])
+      if kpsewhich $nsp_sty.sty >/dev/null 2>&1; then
+         AC_MSG_RESULT([yes])
+      else
+         AC_MSG_RESULT([no])
+         man_sty=no
+      fi
+   done
+fi
+
+HAVE_MAN_HTML=no
+if test "$man_sty$MAKE4HT_PROG$MAKEINDEX_PROG$PYTHON3_PROG" = "yesyesyesyes"; then
+   HAVE_MAN_HTML=yes
+fi
+HAVE_MAN_PDF=no
+if test "$man_sty$PDFLATEX_PROG$MAKEINDEX_PROG" = "yesyesyes"; then
+   HAVE_MAN_PDF=yes
+fi
+if test "$HAVE_MAN_HTML$HAVE_MAN_PDF" != "yesyes"; then
+   AC_MSG_WARN([the manual cannot be built: install texlive-latex-extra and texlive-extra-utils (Debian/Ubuntu)])
+fi
+
 # for summary file
 
+AC_SUBST(HAVE_MAN_HTML)
+AC_SUBST(HAVE_MAN_PDF)
 AC_SUBST(HAVE_FFTW3)
 AC_SUBST(HAVE_OPENGL)
 AC_SUBST(HAVE_SNDFILE)
@@ -2481,6 +2522,8 @@ echo "gobject-introspection..:" $HAVE_GI
 echo "epoxy support..........:" $HAVE_EPOXY
 echo "qhull support..........:" $HAVE_QHULL
 echo "man vizualization......:" $MAN_VIZUALIZATION
+echo "html manual can be built:" $HAVE_MAN_HTML
+echo "pdf manual can be built.:" $HAVE_MAN_PDF
 echo ""
 echo "Managed by pkg-config..:" $GTK_PKGS_CFLAGS
 echo "Lapack and Blas........:" $LAPACK_LIBS $BLAS_LIBS
