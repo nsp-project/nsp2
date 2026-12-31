@@ -218,6 +218,8 @@ fi
 ###############################
 
 NSP_VERSION=${PACKAGE_NAME}-${PACKAGE_VERSION}
+# first line of config/nickname, for the summary
+NSP_NICKNAME=`head -n 1 "$srcdir/config/nickname" 2>/dev/null | tr -d '\r'`
 NSP_HOST_TYPE=$host
 
 ########################
@@ -2365,6 +2367,7 @@ AC_SUBST(PACKAGE)
 AC_SUBST(RANLIB)
 AC_SUBST(STATIC)
 AC_SUBST(NSP_VERSION)
+AC_SUBST(NSP_NICKNAME)
 AC_SUBST(NSP_HOST_TYPE)
 AC_SUBST(CPPFLAGS)
 AC_SUBST(LDFLAGS)
@@ -2506,6 +2509,8 @@ echo "*******************"
 echo "*     Summary     *"
 echo "*******************"
 echo
+echo "Version................:" "$PACKAGE_VERSION"
+echo "Nickname...............:" "$NSP_NICKNAME"
 echo "FFTW3 support..........:" $HAVE_FFTW3
 echo "OpenGl support.........:" $HAVE_OPENGL
 echo "Sndfile support........:" $HAVE_SNDFILE
