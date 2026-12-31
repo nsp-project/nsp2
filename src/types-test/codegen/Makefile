@@ -39,6 +39,11 @@ all::	$(TARGET)
 	@mv agraph.c ../../libgraphviz
 	@$(RM) $(ISRC)/agraph.h
 	@mv agraph.h $(ISRC)/agraph.h
+	@mv agnode.h agedge.h agsym.h agdisc.h $(ISRC)
+
+# some .defs files generate more than one include file
+../figure.c: EXTRA_H=figuredata.h
+../bson.c: EXTRA_H=mclient.h mcollection.h mcursor.h
 
 ../%.c: %.defs
 	@echo "generate $*.c and include files"
@@ -46,6 +51,7 @@ all::	$(TARGET)
 	@$(RM) ../$*.c ; mv $*.c ../
 	@$(RM) -f $(ISRC)/$*.h
 	@mv $*.h $(ISRC)/$*.h
+	$(if $(EXTRA_H),@mv $(EXTRA_H) $(ISRC))
 
 
 clean:
