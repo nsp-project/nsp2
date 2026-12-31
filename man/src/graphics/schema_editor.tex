@@ -1,0 +1,91 @@
+% -*- mode: latex -*-
+\mansection{schema\_editor}
+\begin{mandesc}
+  \shortunder{schema\_editor}{schema_editor}{block diagram editor (work in progress)}\\
+\end{mandesc}
+%-- Calling sequence section
+\begin{calling_sequence}
+\begin{verbatim}
+  D=diagram_create()
+  D=schema_editor(D,edit=%t,dim=[1000,1000],popup_dim=[600,400])
+\end{verbatim}
+\end{calling_sequence}
+%-- Parameters
+\begin{parameters}
+  \begin{varlist}
+    \vname{D}: a \verb!Diagram! object. An empty one is used when
+    \verb!schema_editor! has no argument.
+    \vname{edit}: boolean, \verb!%f! to only show the diagram.
+    \vname{dim}, \vname{popup_dim}: \verb![width,height]! in pixels of the
+    drawing and of its visible part when the window is opened.
+  \end{varlist}
+\end{parameters}
+
+\begin{mandescription}
+  \textbf{Work in progress.} This is a prototype of a block diagram editor,
+  in the style of scicos, based on the C objects \verb!Diagram!,
+  \verb!Block!, \verb!Link!, \verb!Connector! and \verb!GridBlock!. The
+  blocks have no behaviour (nothing is simulated), and the interface, the
+  objects and the format of the saved files may change.
+
+  \verb!D=schema_editor(D)! opens a graphic window, waits until this window
+  is closed (with the window button or the \emph{Close} menu) and returns
+  the edited diagram. With \verb!edit=%f! the diagram is only shown and the
+  function returns at once.
+
+  \paragraph{Buttons}
+  \begin{itemize}
+  \item \emph{Save} and \emph{Load} write and read the diagram in files with
+    the suffix \verb!.ndiag!;
+  \item \emph{Zoom in}, \emph{Zoom out} and \emph{Center};
+  \item the menu of \emph{Export} gives the format: PDF, SVG, PNG or EPS.
+  \end{itemize}
+
+  \paragraph{Mouse and keyboard}
+  \begin{itemize}
+  \item left button: select and move an object; a drag on the background
+    selects the objects in a rectangle. With Shift all the selected objects
+    are moved, with Control the selection is toggled;
+  \item right button: menu, which depends on what is under the pointer;
+  \item new link: left clicks for the points (a click on a port connects
+    the link), right click to stop;
+  \item double click: open a super block in a new window;
+  \item Delete or BackSpace key: delete the selected objects;
+  \item \verb!n! key: new block at the pointer position;
+  \item \verb!l! key: new link.
+  \end{itemize}
+
+  The menu of the background creates links, blocks, connectors and super
+  blocks, puts the selection in a new super block, copies and pastes. The
+  upper-left corner of the pasted objects is put under the pointer; they
+  follow the mouse until a click.
+
+  \paragraph{Known limitations}
+  \begin{itemize}
+  \item no port is created on a super block: a link between the selection
+    and the rest of the diagram is left with a free end;
+  \item a double click is sometimes ignored, the menu entry
+    \emph{Open super block} can be used instead;
+  \item the context menu may have to be scrolled to reach its last entry.
+  \end{itemize}
+\end{mandescription}
+
+%--example
+\begin{examples}
+  \begin{mintednsp}{nsp}
+    D=diagram_create();
+    B1=%types.Block.new[[10,80,10,10],color=6,background=7];
+    D.insert[B1];
+    B2=%types.Block.new[[40,50,10,10],color=6,background=7];
+    D.insert[B2];
+    L=%types.Link.new[[0,10;0,10]];
+    L.connect[0,B1,1]; L.connect[1,B2,1];
+    D.insert[L];
+    D=schema_editor(D);
+  \end{mintednsp}
+\end{examples}
+
+%-- see also
+\begin{manseealso}
+  \manlink{graph_editor}{graph_editor}
+\end{manseealso}
