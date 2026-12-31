@@ -3,8 +3,9 @@
 A cell is run by an `nsp -nw -nb -texmacs` process (see the protocol in
 `nsp_kernel/kernel.py`): output, errors (`channel:error`) and the end of
 execution (`channel:status`) are separated, variables persist between cells.
-Each cell is written in a temporary file and run with `exec(file,display=%t)`,
-so that exactly one status is produced per cell.
+Each cell is written in a temporary file and run with
+`exec(file,display=%t,pausecatch=%t)`, so that exactly one status is produced per
+cell and an error inside a function does not start a pause.
 
 ## Requirements
 
@@ -82,6 +83,9 @@ Execute a notebook from the command line (also a way to test the kernel):
   `XDG_RUNTIME_DIR`) the sockets of the display are put in a private temporary
   directory `/tmp/nspkernel-run*`, removed when the kernel stops normally. Set `NSP_KERNEL_WINDOWS=1` in the environment of
   the kernel to always keep the windows (the figures are also shown in the cell).
+* `show_png("file.png")` shows a png file (written by a script for example) in
+  the cell, at this point of the output. It is defined by the kernel only: it
+  does not exist in nsp outside jupyter.
 * `plot2d()` without argument runs a demo.
 * The ANSI colors of nsp output are removed.
 

@@ -7,8 +7,10 @@ Parse.c and nsp_io.c:
   \002channel:error\005TEXT\005      error message
   \002channel:status\005ok|error|interrupted\005  end of a top level statement
   \002latex:TEXT\005         latex output
-A cell is sent as a single line exec("file",display=%t); so that exactly one
-status is produced for a cell.
+  \002channel:png\005FILE\005  image to show (printed by show_png, defined here)
+A cell is sent as a single line exec("file",display=%t,pausecatch=%t); so that
+exactly one status is produced for a cell and an error in a function does not
+start a pause.
 """
 import base64, glob, hashlib, os, re, select, shutil, signal, subprocess, tempfile, time
 from ipykernel.kernelbase import Kernel
@@ -284,6 +286,15 @@ class NspKernel(Kernel):
             fd.write('function nspk_export_figs(dir)\n'
                      '  for i=winsid(), xs2png(i,sprintf("%s/fig%d.png",dir,i)); end\n'
                      'endfunction\n')
+            # show_png copies the file when called, so that a script can
+            # rewrite it afterwards. The kernel removes the copy once sent.
+            fd.write('function show_png(filename)\n'
+                     '  k=1;\n'
+                     '  while file("exists",sprintf("%s/png%%d.png",k)), k=k+1; end\n'
+                     '  dest=sprintf("%s/png%%d.png",k);\n'
+                     '  file("copy",[filename;dest]);\n'
+                     '  printf("%%schannel:png%%s%%s%%s",ascii(2),ascii(5),dest,ascii(5));\n'
+                     'endfunction\n' % (self.tmp, self.tmp))
         if self._run_line('exec("%s");' % f, timeout=20) is None:
             raise RuntimeError(
                 'this nsp does not support the kernel protocol (no status '
@@ -306,6 +317,21 @@ class NspKernel(Kernel):
                              'text/plain': '<nsp figure %d>' % num},
                     'metadata': {}})
         self.figs = seen
+
+    def _send_png(self, fn, silent):
+        """send the copy of an image made by show_png and remove it."""
+        try:
+            with open(fn, 'rb') as f:
+                data = f.read()
+            os.unlink(fn)
+        except OSError as e:
+            self._stream('stderr', 'nsp kernel: show_png: %s\n' % e)
+            return
+        if not silent:
+            self.send_response(self.iopub_socket, 'display_data', {
+                'data': {'image/png': base64.b64encode(data).decode(),
+                         'text/plain': '<png image>'},
+                'metadata': {}})
 
     def _stream(self, name, text):
         text = ANSI.sub('', text)
@@ -334,7 +360,7 @@ class NspKernel(Kernel):
         fname = os.path.join(self.tmp, 'cell.sce')
         with open(fname, 'w') as f:
             f.write(code + '\n')
-        self.nsp.send('exec("%s",display=%%t);' % fname)
+        self.nsp.send('exec("%s",display=%%t,pausecatch=%%t);' % fname)
         status, err, got_prompt = None, [], False
         while not (status and got_prompt):
             try:
@@ -347,6 +373,7 @@ class NspKernel(Kernel):
                 elif k == 'latex' and not silent:
                     self.send_response(self.iopub_socket, 'display_data',
                         {'data': {'text/latex': '$$' + v + '$$'}, 'metadata': {}})
+                elif k == 'png': self._send_png(v, silent)
                 elif k == 'error': err.append(ANSI.sub('', v))
                 elif k == 'status': status = v
                 elif k == 'prompt': got_prompt = True
