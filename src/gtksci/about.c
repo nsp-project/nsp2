@@ -33,6 +33,8 @@ const char nsp_build_info[] = NSP_BUILD_INFO;
 void create_nsp_about(void)
 {
   GdkPixbuf *transparent;
+  /* the version label is read as Pango markup: escape the nickname */
+  gchar *version = g_markup_escape_text(PACKAGE_VERSION " (" NSP_BUILD_INFO ")", -1);
   
   const gchar *authors[] = {
     "J.-Ph. Chancelier, B. Pinçon",
@@ -81,7 +83,7 @@ void create_nsp_about(void)
   /* gtk_about_dialog_set_url_hook (activate_url, NULL, NULL);*/
   gtk_show_about_dialog (NULL,/*GTK_WINDOW (window),*/
 			 "program-name", "Nsp",
-			 "version", PACKAGE_VERSION " (" NSP_BUILD_INFO ")",
+			 "version", version,
 			 "comments", "Scientific computation software",
 			 "copyright", "(C) 1998-2026 Jean-Philippe Chancelier (Enpc/Cermics) and contributors",
 			 "license", license,
@@ -93,6 +95,7 @@ void create_nsp_about(void)
 			 NULL);
 
   if ( logo != NULL) g_object_unref (logo);
+  g_free (version);
 }
 
 /**
