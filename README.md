@@ -75,6 +75,28 @@ GTK4 (>= 4.10, with `libgtksourceview-5-dev`) is the default. To build with GTK3
 instead, use `./configure --with-gtk3` (or `--without-gtk4`), with
 `libgtksourceview-4-dev`.
 
+## Building on Fedora
+
+The packages equivalent to the Debian/Ubuntu list above (tested with
+Fedora 45, GTK4 and GTK3; the tools for the manual are not included):
+
+```bash
+sudo dnf install \
+  gcc gcc-c++ gcc-gfortran make autoconf automake libtool pkgconf-pkg-config \
+  blas-devel lapack-devel \
+  zlib-devel ncurses-devel readline-devel \
+  gtk4-devel gtksourceview5-devel webkitgtk6.0-devel \
+  libepoxy-devel mesa-libGL-devel mesa-libGLU-devel \
+  gobject-introspection-devel \
+  coin-or-Clp-devel glpk-devel gmp-devel \
+  suitesparse-devel qhull-devel fftw-devel \
+  libsndfile-devel alsa-lib-devel portaudio-devel \
+  graphviz-devel mongo-c-driver-devel libbson-devel
+```
+
+With `--with-gtk3`, replace the GTK packages by `gtk3-devel`,
+`gtksourceview4-devel`, `webkit2gtk4.1-devel` and add `vte291-devel`.
+
 ## running nsp 
 
 The script bin/nsp will detect how to launch nsp 
