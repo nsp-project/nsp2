@@ -27,8 +27,8 @@ help of Claude, the AI assistant of Anthropic (through Claude Code).
 ## Download for Windows
 
 A Windows 64-bit installer (built with GTK4) is available on the
-[Releases page](https://github.com/jpc-cermics/nsp2/releases/latest):
-[nsp-1.5-gtk4-w64.exe](https://github.com/jpc-cermics/nsp2/releases/download/v1.5-gtk4/nsp-1.5-gtk4-w64.exe).
+[Releases page](https://github.com/nsp-project/nsp2/releases/latest):
+[nsp-1.5-gtk4-w64-2026-12-31.exe](https://github.com/nsp-project/nsp2/releases/download/v1.5-gtk4/nsp-1.5-gtk4-w64-2026-12-31.exe).
 The installer is not signed: Windows SmartScreen may show a warning
 ("More info" then "Run anyway").
 
