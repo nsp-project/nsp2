@@ -1051,10 +1051,9 @@ static int _wrap_diagram_insert(void *self,Stack stack, int rhs, int opt, int lh
 static int _wrap_diagram_insert_diagram(void *self,Stack stack, int rhs, int opt, int lhs)
 {
   NspTypeGRint *bf;
-  NspObject *Obj;
   NspMatrix *pt;
-  int click;
-  double pt1[2]= {5,-10};
+  int click,ix,iy;
+  double pt1[2]= {5,-10}, mouse[2];
   NspDiagram *D = self;
   Cell *C;
   NspDiagram *Di;
@@ -1071,21 +1070,31 @@ static int _wrap_diagram_insert_diagram(void *self,Stack stack, int rhs, int opt
   /* take care that full copy preserve the figure */
   GDi = (NspGraphic *) Di;
   GDi->type->unlink_figure(GDi,GDi->obj->Fig);
+  /* pt is in pixel here */
+  ix=pt->R[0];iy=pt->R[1];
+  nsp_axes_i2f(((NspGraphic *) self)->obj->Axe,ix,iy,pt1);
+  mouse[0]=pt1[0];mouse[1]=pt1[1];
   /* 
-   * pt is the mouse position 
-   * we have to translate or move the upper-left rectangle enclosing the 
-   * selection to pt. Thus we need to now this enclosing rectangle.
-   * XXX: we start here by using the first object position as a position 
+   * pt1 is the mouse position: we translate the selection in order to 
+   * put there the upper-left corner of its enclosing rectangle.
    */
-  Obj = nsp_list_get_element(Di->obj->children,1);
-  if ( Obj != NULLOBJ ) 
-    {
-      double pt2[2];
-      bf = GR_INT(Obj->basetype->interface);
-      bf->get_pos(Obj,pt2);
-      pt1[0] = pt->R[0]-pt2[0];
-      pt1[1] = pt->R[1]-pt2[1];
-    }
+  {
+    double xmin=0,ymax=0,bounds[4];
+    int found = FALSE;
+    for ( C = Di->obj->children->first; C != NULLCELL; C = C->next )
+      {
+	NspGraphic *G = (NspGraphic *) C->O;
+	if ( G == NULL || G->type->bounds(G,bounds) == FALSE ) continue;
+	if ( found == FALSE || bounds[0] < xmin ) xmin = bounds[0];
+	if ( found == FALSE || bounds[3] > ymax ) ymax = bounds[3];
+	found = TRUE;
+      }
+    if ( found == TRUE )
+      {
+	pt1[0] -= xmin;
+	pt1[1] -= ymax;
+      }
+  }
   nsp_diagram_list_obj_action(Di,Di->obj->children,pt1,L_TRANSLATE);
   nsp_diagram_list_obj_action(Di,Di->obj->children,pt1, L_LOCK_UPDATE);
   /* unselect the objects */
@@ -1119,7 +1128,7 @@ static int _wrap_diagram_insert_diagram(void *self,Stack stack, int rhs, int opt
   /* we can now destroy Di */
   nsp_diagram_destroy(Di);
   /* and we can enter a move_selection */
-  nsp_diagram_select_and_move_list(D,NULLOBJ,pt->R,&click);
+  nsp_diagram_select_and_move_list(D,NULLOBJ,mouse,&click);
   return 0;
 }
 
@@ -2975,7 +2984,10 @@ static NspList * nsp_diagram_list_full_copy_and_name(NspList *L,int hilited_only
   NspObject *obj=NULL;
   NspList *Loc;
   Cell *cloc;
-  if ( (Loc = nsp_list_create(NVOID)) == NULLLIST ) return NULLLIST;
+  /* the list must be named: an unnamed one is not copied when the 
+   * children attribute is read, and then destroyed with the variable.
+   */
+  if ( (Loc = nsp_list_create("children")) == NULLLIST ) return NULLLIST;
   cloc = L->first ;
   while ( cloc != NULLCELL ) 
     {
