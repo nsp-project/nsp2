@@ -198,12 +198,10 @@ function D=schema_editor(D,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     h=max(fr(4)-fr(2),r(4)-r(2)+10);
     xsetech(frect=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],fixed=%t,iso=%t,axesflag=0,arect=[0,0,0,0],clip=%f);
     // scrollbars in the middle of the drawing
-    L=nsp_graphic_widget(win).get_child[].get_children[];
-    for i=1:length(L)
-      if is(L(i),%types.GtkScrolledWindow) then
-        for adj=list(L(i).get_hadjustment[],L(i).get_vadjustment[])
-          adj.set_value[(adj.get_upper[]-adj.get_page_size[])/2];
-        end
+    S=schema_scrolled(win);
+    if type(S,'short')<>'m' then
+      for adj=list(S.get_hadjustment[],S.get_vadjustment[])
+        adj.set_value[(adj.get_upper[]-adj.get_page_size[])/2];
       end
     end
     get_figure(win).invalidate[];
@@ -266,6 +264,63 @@ function D=schema_editor(D,edit=%t,dim=[1000,1000],popup_dim=[600,400])
   endfunction
 
   // right button menu
+  function S=schema_scrolled(win)
+    // the scrolled window which contains the drawing
+    S=[];
+    L=nsp_graphic_widget(win).get_child[].get_children[];
+    for i=1:length(L)
+      if is(L(i),%types.GtkScrolledWindow) then S=L(i);return;end
+    end
+  endfunction
+
+  function schema_zoom(win,f,pos)
+    // the drawing is enlarged or shrunk, the visible part does not change.
+    // pos: pixel of the drawing which stays under the pointer
+    xset('window',win);
+    d0=xget('wdim');
+    d=round(f*d0);
+    p=xget('wpdim');
+    // a drawing smaller than the visible part would deform the window
+    if d(1) < p(1) || d(2) < p(2) || max(d) > 8000 then return;end
+    xset('wdim',d(1),d(2));
+    if isempty(pos) then return;end
+    S=schema_scrolled(win);
+    if type(S,'short')=='m' then return;end
+    adjs=list(S.get_hadjustment[],S.get_vadjustment[]);
+    for i=1:2
+      v=adjs(i).get_value[]+pos(i)*(d(i)/d0(i)-1);
+      // the new size is only known by gtk after the next layout
+      adjs(i).set_upper[d(i)];
+      adjs(i).set_value[v];
+    end
+    // the same point of the diagram is now elsewhere in the drawing
+    w=nsp_graphic_widget(win);
+    w.set_data[mouse=pos.*d./d0];
+  endfunction
+
+  // Control + mouse wheel: zoom around the pointer. dy<0 when the wheel is
+  // turned away from the user
+  function schema_wheel(win,dy)
+    if dy == 0 then return;end
+    w=nsp_graphic_widget(win);
+    schema_run(schema_zoom,list(win,1.1^(-dy),w.get_data['mouse']));
+  endfunction
+
+  function y=schema_scroll_gtk4(controller,dx,dy,args)
+    // without Control the wheel moves the scrollbars
+    y=iand(controller.get_current_event_state[],4) <> 0;
+    if y then schema_wheel(args(1),dy);end
+  endfunction
+
+  function y=schema_scroll_gtk3(widget,event,args)
+    y=iand(event.state,4) <> 0;
+    if ~y then return;end
+    select event.direction
+     case GDK.SCROLL_UP then schema_wheel(args(1),-1);
+     case GDK.SCROLL_DOWN then schema_wheel(args(1),1);
+    end
+  endfunction
+
   function schema_menu(win,x,y)
     D=schema_of(win);
     [over,hilited]=D.check_pointer[[x,y]];
@@ -366,15 +421,8 @@ function D=schema_editor(D,edit=%t,dim=[1000,1000],popup_dim=[600,400])
           schema_fit(win,diagram);
         else x_message('No diagram in '+fname);end
       end
-     case {22,23} then
-      // the drawing is enlarged or shrunk, the visible part does not change
-      if kind == 22 then f=1.25;else f=1/1.25;end
-      d=round(f*xget('wdim'));
-      p=xget('wpdim');
-      // a drawing smaller than the visible part would deform the window
-      if d(1) >= p(1) && d(2) >= p(2) && max(d) <= 8000 then
-        xset('wdim',d(1),d(2));
-      end
+     case 22 then schema_zoom(win,1.25,[]);
+     case 23 then schema_zoom(win,1/1.25,[]);
      case 24 then schema_center(win,D);
      case 25 then
       // Export button, args(5) is the format
@@ -479,7 +527,13 @@ function D=schema_editor(D,edit=%t,dim=[1000,1000],popup_dim=[600,400])
       key=gtk_event_controller_key_new();
       key.connect["key-pressed",schema_key_gtk4,list(win)];
       w.add_controller[key];
+      wheel=gtk_event_controller_scroll_new(GTK.EVENT_CONTROLLER_SCROLL_VERTICAL);
+      wheel.connect["scroll",schema_scroll_gtk4,list(win)];
+      schema_find_drawing(w).add_controller[wheel];
     else
+      drawing=schema_find_drawing(w);
+      drawing.add_events[GDK.SCROLL_MASK];
+      drawing.connect["scroll_event",schema_scroll_gtk3,list(win)];
       w.connect["key_press_event",schema_key_gtk3,list(win)];
     end
   endfunction
