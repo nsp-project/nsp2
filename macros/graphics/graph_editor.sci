@@ -713,7 +713,7 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     if n == 0 then return;end
     xset('window',win);
     xsetech(frect=[min(0,min(x)-5),min(0,min(y)-5),max(100,max(x)+5),max(100,max(y)+5)],...
-            fixed=%t,iso=%t,axesflag=2,clip=%f);
+            fixed=%t,iso=%t,axesflag=0,arect=[0,0,0,0],clip=%f);
     get_figure(win).invalidate[];
   endfunction
 
@@ -731,7 +731,7 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     cx=(min(x)+max(x))/2;cy=(min(y)+max(y))/2;
     w=max(r(3)-r(1),max(x)-min(x)+10);
     h=max(r(4)-r(2),max(y)-min(y)+10);
-    xsetech(frect=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],fixed=%t,iso=%t,axesflag=2,clip=%f);
+    xsetech(frect=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],fixed=%t,iso=%t,axesflag=0,arect=[0,0,0,0],clip=%f);
     // scrollbars in the middle of the drawing
     L=nsp_graphic_widget(win).get_child[].get_children[];
     for i=1:length(L)
@@ -819,7 +819,7 @@ function G=graph_editor(G,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     frect=[min(0,min(x)-5),min(0,min(y)-5),max(100,max(x)+5),max(100,max(y)+5)];
   end
   // iso: the nodes remain round when the window is not square
-  xsetech(frect=frect,fixed=%t,iso=%t,axesflag=2,clip=%f);
+  xsetech(frect=frect,fixed=%t,iso=%t,axesflag=0,arect=[0,0,0,0],clip=%f);
   F=get_current_figure();
   A=F.children(1);
   A.clip=%t;

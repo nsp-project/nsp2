@@ -182,7 +182,7 @@ function D=schema_editor(D,edit=%t,dim=[1000,1000],popup_dim=[600,400])
 
   function schema_fit(win,D)
     xset('window',win);
-    xsetech(frect=schema_frect(D),fixed=%t,iso=%t,axesflag=2,clip=%f);
+    xsetech(frect=schema_frect(D),fixed=%t,iso=%t,axesflag=0,arect=[0,0,0,0],clip=%f);
     get_figure(win).invalidate[];
   endfunction
 
@@ -196,7 +196,7 @@ function D=schema_editor(D,edit=%t,dim=[1000,1000],popup_dim=[600,400])
     cx=(r(1)+r(3))/2;cy=(r(2)+r(4))/2;
     w=max(fr(3)-fr(1),r(3)-r(1)+10);
     h=max(fr(4)-fr(2),r(4)-r(2)+10);
-    xsetech(frect=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],fixed=%t,iso=%t,axesflag=2,clip=%f);
+    xsetech(frect=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],fixed=%t,iso=%t,axesflag=0,arect=[0,0,0,0],clip=%f);
     // scrollbars in the middle of the drawing
     L=nsp_graphic_widget(win).get_child[].get_children[];
     for i=1:length(L)
@@ -461,7 +461,7 @@ function D=schema_editor(D,edit=%t,dim=[1000,1000],popup_dim=[600,400])
   // a new graphic window which displays D
   function win=schema_new_window(title,D,dim,popup_dim)
     xinit(name=title,cairo=%t,opengl=%f,dim=dim,popup_dim=popup_dim);
-    xsetech(frect=schema_frect(D),fixed=%t,iso=%t,axesflag=2,clip=%f);
+    xsetech(frect=schema_frect(D),fixed=%t,iso=%t,axesflag=0,arect=[0,0,0,0],clip=%f);
     F=get_current_figure();
     A=F.children(1);
     A.clip=%t;
