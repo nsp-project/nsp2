@@ -4,7 +4,7 @@ A cell is run by an `nsp -nw -nb -texmacs` process (see the protocol in
 `nsp_kernel/kernel.py`): output, errors (`channel:error`) and the end of
 execution (`channel:status`) are separated, variables persist between cells.
 Each cell is written in a temporary file and run with
-`exec(file,display=%t,pausecatch=%t)`, so that exactly one status is produced per
+`exec(file,display=%t,pausecatch=%t,execdir=%f)`, so that exactly one status is produced per
 cell and an error inside a function does not start a pause.
 
 ## Requirements

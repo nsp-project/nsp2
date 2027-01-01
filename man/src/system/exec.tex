@@ -10,7 +10,7 @@
   [ok,renv]=exec(pathname, display=%t|%f, echo=%t|%f,
                  env=hashtable,
                  errcatch=%t| %f,
-                 pausecatch=%t|%f, step=%t|%f)
+                 pausecatch=%t|%f, step=%t|%f, execdir=%t|%f)
   ok=exec(fname, display=%t|%f, echo=%t|%f,
            errcatch=%t| %f) 
   exec pathname
@@ -22,6 +22,7 @@
     \vname{pathname}: a string giving the path of the file to be executed.
     \vname{fname}: a function name (not a primitive).
     \vname{display, echo, errcatch, pausecatch, step}: booleans optional values
+    \vname{execdir}: boolean optional value
     \vname{env, renv}: hash tables. 
     \vname{ok}: a boolean returned when \verb!errcatch! is et to \verb!%t!.
   \end{varlist}
@@ -52,6 +53,10 @@
       \verb!if! block is one instruction) is displayed and a return is 
       waited before its evaluation. Entering \verb!q! stops the 
       execution. Only used when executing a file.
+    \item \verb!execdir!: default value is true. When set to false the 
+      current exec directory is not changed during the execution: relative 
+      pathnames used by the script are not searched in the directory of 
+      \verb!pathname!.
     \item \verb!env!: when given it gives an environment in which the 
       evaluation has to be done. In that case, the execution will 
       be performed in a private environment and the execution script 

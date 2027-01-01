@@ -154,24 +154,32 @@ static int int_parseevalfile_gen(Stack stack, int rhs, int opt, int lhs,int mtlb
   NspHash *H=NULL,*E=NULL;
   char *fname= NULL;
   int errcatch_all, pausecatch_all;
-  int display=FALSE,echo =FALSE,errcatch=FALSE,rep,pausecatch=FALSE,step=FALSE,ret=RET_BUG;
+  int display=FALSE,echo =FALSE,errcatch=FALSE,rep,pausecatch=FALSE,step=FALSE,execdir=TRUE,ret=RET_BUG;
   int_types T[] = {string,new_opts, t_end} ;
   nsp_option opts[] ={{ "display",s_bool,NULLOBJ,-1},
 		      { "echo",s_bool,NULLOBJ,-1},
 		      { "env", obj_check,NULLOBJ,-1},
 		      { "errcatch",s_bool,NULLOBJ,-1},
+		      { "execdir",s_bool,NULLOBJ,-1},
 		      { "pausecatch",s_bool,NULLOBJ,-1},
 		      { "step",s_bool,NULLOBJ,-1},
 		      { NULL,t_end,NULLOBJ,-1}};
   if ( rhs >=1 && IsNspPListObj(stack,1) )  return int_execf(stack,rhs,opt,lhs);
   CheckLhs(0,2);
-  if ( GetArgs(stack,rhs,opt,T,&fname,&opts,&display,&echo,&nsp_type_hash,&E,&errcatch,&pausecatch,&step) == FAIL) 
+  if ( GetArgs(stack,rhs,opt,T,&fname,&opts,&display,&echo,&nsp_type_hash,&E,&errcatch,&execdir,&pausecatch,&step) == FAIL) 
     return RET_BUG;
 
   /* update the current exec dir in stack, old value is returned in old 
    * fname_expanded contains the file name after expansion using current_exec_dir
+   * with execdir=%f the current exec dir is not changed during execution.
    */
-  nsp_expand_file_and_update_exec_dir(&stack,old,fname,fname_expanded);
+  if ( execdir )
+    nsp_expand_file_and_update_exec_dir(&stack,old,fname,fname_expanded);
+  else
+    {
+      strncpy(old,stack.val->current_exec_dir,FSIZE);
+      nsp_expand_file_with_exec_dir(&stack,fname,fname_expanded);
+    }
 
   /* take care that this execstr can be enclosed in a errcatch protected evaluation */
   errcatch_all =( stack.val->errcatch == TRUE ) ? TRUE :  errcatch;

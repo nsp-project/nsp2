@@ -362,7 +362,9 @@ class NspKernel(Kernel):
         fname = os.path.join(self.tmp, 'cell.sce')
         with open(fname, 'w') as f:
             f.write(code + '\n')
-        self.nsp.send('exec("%s",display=%%t,pausecatch=%%t);' % fname)
+        # execdir=%f: relative paths used in a cell start from the notebook
+        # directory and not from the directory of cell.sce
+        self.nsp.send('exec("%s",display=%%t,pausecatch=%%t,execdir=%%f);' % fname)
         status, err, got_prompt = None, [], False
         while not (status and got_prompt):
             try:
