@@ -123,6 +123,28 @@ static void nsp_get_color_rgb(BCG *Xgc,int color,double *rgb, NspMatrix *colors)
 
 extern double nsp_predef_colors[];
 
+/* set by nsp_set_partial_redraw, defined once for all the drivers */
+extern int nsp_partial_redraw;
+
+#ifdef PERI_COMMON
+int nsp_partial_redraw = FALSE;
+
+/**
+ * nsp_set_partial_redraw:
+ * @on: a boolean
+ *
+ * gtk4: everything is redrawn when a graphic window is invalidated,
+ * except when partial redraw is asked for. The caller must then give
+ * rectangles which cover all that it modifies. No effect with gtk3,
+ * where the redraw is always limited to the invalidated rectangles.
+ **/
+
+void nsp_set_partial_redraw(int on)
+{
+  nsp_partial_redraw = on;
+}
+#endif /* PERI_COMMON */
+
 /**
  * invalidate:
  * @Xgc: a #BCG
@@ -143,9 +165,9 @@ static void invalidate(BCG *Xgc,void *rect)
    * as with gdk_window_process_updates: redrawing only the union of the
    * invalidated rectangles left parts of the diagrams undrawn in scicos
    * (smart move of a link, selection of a block). We redraw everything,
-   * which is fast enough.
+   * which is fast enough in the general case (see nsp_set_partial_redraw).
    */
-  rect = NULL;
+  if ( ! nsp_partial_redraw ) rect = NULL;
 #endif
   if ( rect == NULL )
     {
@@ -2050,6 +2072,7 @@ static gint draw_callback(GtkWidget *widget, cairo_t *cr, gpointer data)
       nsp_drawing_resize(dd,width,height);
       /* we want to redraw all the window */
       dd->private->draw = TRUE;
+      dd->private->invalidated.width = 0;
     }
   
   if ( dd->private->draw == TRUE )

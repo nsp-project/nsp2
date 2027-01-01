@@ -286,6 +286,49 @@ static void graph_delete_hilited(NspGraph *G)
 
 /* move object O with the mouse until the button is released */
 
+/* margin in pixels around the bounds of the nodes and arcs: arrows,
+ * values and highlights are drawn outside of them
+ */
+
+static int graph_draw_margin(NspGraph *G)
+{
+  nsp_axes *A = ((NspGraphic *) G)->obj->Axe;
+  double x[2]={0,3},y[2]={0,0};
+  int ix[2],iy[2];
+  scale_f2i(&A->scale,x,y,ix,iy,2);
+  return 60 + abs(ix[1]-ix[0]);
+}
+
+/* invalidate the region covered by object O and, if O is a node, by the
+ * arcs connected to it
+ */
+
+static void graph_invalidate_moved(NspGraph *G,NspObject *O)
+{
+  nsp_axes *A = ((NspGraphic *) G)->obj->Axe;
+  BCG *Xgc= ((nsp_figure *) ((NspGraphic *) G)->obj->Fig)->Xgc;
+  double bounds[4],b[4];
+  int xmin,ymin,xmax,ymax,margin=graph_draw_margin(G);
+  gint rect[4]; /* like a GdkRectangle */
+  Cell *C;
+  if ( ((NspGraphic *) O)->type->bounds((NspGraphic *) O,bounds) == FALSE ) return;
+  if ( IsNode(O) )
+    for ( C = G->obj->children->first; C != NULLCELL; C = C->next )
+      if ( C->O != NULLOBJ && IsArc(C->O)
+	   && (((NspArc *) C->O)->obj->lock1.port.object_id == O
+	       || ((NspArc *) C->O)->obj->lock2.port.object_id == O)
+	   && ((NspGraphic *) C->O)->type->bounds((NspGraphic *) C->O,b) == TRUE )
+	{
+	  bounds[0]=Min(bounds[0],b[0]); bounds[1]=Min(bounds[1],b[1]);
+	  bounds[2]=Max(bounds[2],b[2]); bounds[3]=Max(bounds[3],b[3]);
+	}
+  scale_f2i(&A->scale,bounds,bounds+1,&xmin,&ymin,1);
+  scale_f2i(&A->scale,bounds+2,bounds+3,&xmax,&ymax,1);
+  rect[0]=xmin-margin; rect[1]=ymax-margin;
+  rect[2]=xmax-xmin+2*margin; rect[3]=ymin-ymax+2*margin;
+  Xgc->graphic_engine->invalidate(Xgc,rect);
+}
+
 static int graph_move_obj(NspGraph *G,NspObject *O,const double pt[2])
 {
   nsp_figure *Fig = (((NspGraphic *) G)->obj->Fig);
@@ -301,9 +344,11 @@ static int graph_move_obj(NspGraph *G,NspObject *O,const double pt[2])
   while ( ibutton != -5 ) 
     {
       Xgc->graphic_engine->xgetmouse(Xgc,"one",&ibutton,&imask,&ix,&iy,FALSE,TRUE,TRUE,FALSE);
-      if ( ibutton == -100 ) return ibutton; /* window destroyed */
+      if ( ibutton == -100 ) break; /* window destroyed */
       nsp_axes_i2f(((NspGraphic *) G)->obj->Axe,ix,iy,mpt);
-      nsp_graphic_invalidate((NspGraphic *) O);
+      /* only the region of the moved objects is redrawn */
+      nsp_set_partial_redraw(TRUE);
+      graph_invalidate_moved(G,O);
       if ( cp >= 0 ) 
 	arc_move_control(G,(NspArc *) O,mpt,cp,ptwork);
       else
@@ -313,9 +358,12 @@ static int graph_move_obj(NspGraph *G,NspObject *O,const double pt[2])
 	  Gr->type->translate(Gr,tr);
 	  if ( IsNode(O) ) nsp_graph_locks_update(G,O);
 	}
-      nsp_graphic_invalidate((NspGraphic *) O);
+      graph_invalidate_moved(G,O);
       prev[0]=mpt[0]; prev[1]=mpt[1];
     }
+  nsp_set_partial_redraw(FALSE);
+  if ( ibutton == -100 ) return ibutton;
+  nsp_graphic_invalidate((NspGraphic *) G);
   nsp_set_cursor(Xgc,NULL);
   return ibutton;
 }
@@ -1032,7 +1080,18 @@ static void nsp_draw_graph(BCG *Xgc,NspGraphic *Obj, const GdkRectangle *rect,vo
   NspGraph *P = (NspGraph *) Obj;
   Cell *C;
   int pass;
+  GdkRectangle r;
   if ( Obj->obj->show == FALSE ) return ;
+  /* the drawing is clipped to rect but the objects close to rect must be
+   * drawn too, see graph_draw_margin
+   */
+  if ( rect != NULL )
+    {
+      int margin = graph_draw_margin(P);
+      r.x = rect->x - margin; r.y = rect->y - margin;
+      r.width = rect->width + 2*margin; r.height = rect->height + 2*margin;
+      rect = &r;
+    }
   for ( pass = 0 ; pass < 2 ; pass++)
     for ( C = P->obj->children->first; C != NULLCELL; C = C->next )
       if ( C->O != NULLOBJ && IsNode(C->O) == (pass == 1) ) 

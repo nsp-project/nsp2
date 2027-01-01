@@ -38,6 +38,7 @@ extern void nsp_gr_erase (int );
 extern void nsp_gr_export(const char *fname, int iwin, int color,const char *driver,char option,
 			  int figure_export);
 extern void nsp_gr_expose (int );
+extern void nsp_set_partial_redraw(int on);
 extern void nsp_gr_loadsg (int ,char *);
 extern void nsp_gr_raise (int );
 extern void nsp_gr_replay (int );
