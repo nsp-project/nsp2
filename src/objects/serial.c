@@ -689,6 +689,8 @@ NspMatrix *nsp_serial_to_matrix(const NspSerial *S)
   n += 2; 
   if ((A=nsp_matrix_create(NVOID,'r',n,1))==NULLMAT) return NULLMAT;
   A->R[0]= S->nbytes;
+  /* the last double is not entirely filled by the memcpy */
+  A->R[n-1]= 0.0;
   memcpy(A->R +1,S->val,S->nbytes);
   return A;
 }
