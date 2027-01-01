@@ -1,8 +1,8 @@
 function []=portrait(fch,odem='default',xdim=[-1,-1,1,1],npts=[100,0.1],farrow='f',...
-                     pinit=[],iso=%t,ngrid=[10,10],field=%t,colored=%f,edit=%t)
+                     pinit=[],iso=%t,ngrid=[10,10],field=%t,colored=%f,edit=%t,args=[])
 // phase portrait in a graphic window with a toolbar
 // portrait(fch,odem=,xdim=,npts=,farrow=,pinit=,iso=,ngrid=,field=,
-//              colored=,edit=)
+//              colored=,edit=,args=)
 // without argument a demo is run (system with a limit cycle)
 // else only fch is required, all the other arguments are named:
 //   odem  : 'default', 'discrete' or an ode solver name
@@ -16,6 +16,7 @@ function []=portrait(fch,odem='default',xdim=[-1,-1,1,1],npts=[100,0.1],farrow='
 // edit=%t : interactive window with a toolbar. A click in the drawing
 //   starts a trajectory at the clicked point. The function returns when the
 //   window is closed.
+// args  : if given, the vector field is called as fch(t,x,args), as with ode
 // edit=%f : the portrait is drawn in the current window,
 //   and the function returns at once
 // Copyright Inria, Enpc
@@ -49,13 +50,21 @@ function []=portrait(fch,odem='default',xdim=[-1,-1,1,1],npts=[100,0.1],farrow='
     n=st.npts(1);
     t=t0+st.npts(2)*(0:n);
     y=x0;ok=%t;
+    // the parameters of f, if any
+    p=st.args;
     if st.odem == 'discrete' then
-      ok=execstr('for j=1:n do y(:,j+1)=f(t(j),y(:,j));end',errcatch=%t);
-    elseif st.odem == 'default' then
-      ok=execstr('y=ode(x0,t0,t,f)',errcatch=%t);
+      if isempty(p) then
+        cmd='for j=1:n do y(:,j+1)=f(t(j),y(:,j));end';
+      else
+        cmd='for j=1:n do y(:,j+1)=f(t(j),y(:,j),p);end';
+      end
     else
-      ok=execstr('y=ode(x0,t0,t,f,type=st.odem)',errcatch=%t);
+      cmd='y=ode(x0,t0,t,f';
+      if st.odem <> 'default' then cmd=cmd+',type=st.odem';end
+      if ~isempty(p) then cmd=cmd+',args=p';end
+      cmd=cmd+')';
     end
+    ok=execstr(cmd,errcatch=%t);
     if ~ok then
       printf('%s\n',catenate(lasterror(),sep='\n'));
       t=t0;y=x0;
@@ -95,14 +104,15 @@ function []=portrait(fch,odem='default',xdim=[-1,-1,1,1],npts=[100,0.1],farrow='
     if st.field then
       nx=linspace(xdim(1),xdim(3),st.ngrid(1));
       ny=linspace(xdim(2),xdim(4),st.ngrid(2));
+      opts=hash_create(rect=xdim,iso=st.iso);
+      if ~isempty(st.args) then opts.args=st.args;end
       if st.colored then
         // champ1 gives the arrows colors which depend on the norm
         xset('colormap',jetcolormap(64));
         // no variable named champ1: it would hide the function
-        fchamp(st.fch,0,nx,ny,champ1=%t,rect=xdim,iso=st.iso);
-      else
-        fchamp(st.fch,0,nx,ny,rect=xdim,iso=st.iso);
+        opts.champ1=%t;
       end
+      fchamp(st.fch,0,nx,ny,opts(:));
     else
       // strf="051" is isometric whatever the value of iso
       strf="011";
@@ -312,7 +322,7 @@ function []=portrait(fch,odem='default',xdim=[-1,-1,1,1],npts=[100,0.1],farrow='
   st=hash_create(fch=fch,odem=odem,xdim=matrix(xdim,1,-1),...
                  npts=matrix(npts,1,-1),farrow=farrow,iso=iso,...
                  ngrid=max(matrix(ngrid,1,-1),2),field=field,colored=colored,
-                 trajs=list());
+                 trajs=list(),args=args);
 
   if ~edit then
     xselect();

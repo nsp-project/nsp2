@@ -7,7 +7,7 @@
 \begin{calling_sequence}
 \begin{verbatim}
   portrait()
-  portrait(f,odem=,xdim=,npts=,farrow=,pinit=,iso=,ngrid=,field=,colored=,edit=)
+  portrait(f,odem=,xdim=,npts=,farrow=,pinit=,iso=,ngrid=,field=,colored=,edit=,args=)
 \end{verbatim}
 \end{calling_sequence}
 %-- Parameters
@@ -32,6 +32,9 @@
     \vname{colored}: boolean, the color of the arrows depends on the norm of
     the field, as with \verb!champ1! (default \verb!%f!).
     \vname{edit}: boolean, interactive window (default \verb!%t!).
+    \vname{args}: optional value given to \verb!f! as a third argument,
+    \verb!xdot=f(t,x,args)!, as with \verb!ode!. Use a list or a hash table to
+    give several parameters.
   \end{varlist}
 \end{parameters}
 

@@ -26,8 +26,14 @@ function []=fchamp(macr_f,fch_t,fch_xr,fch_yr,varargopt)
     yy=xx(1)+%i*xx(2);
   endfunction
   if varargopt.iskey['args'] then
-    fch_v=feval(fch_xr,fch_yr,mmm,args=list(varagopt('args')));
+    // args is given to the vector field as its third argument
+    fch_args=varargopt('args');
     varargopt.delete['args'];
+    function [yy]=mmm_args(x1,x2)
+      xx=macr_f(fch_t,[x1;x2],fch_args);
+      yy=xx(1)+%i*xx(2);
+    endfunction
+    fch_v=feval(fch_xr,fch_yr,mmm_args);
   else
     fch_v=feval(fch_xr,fch_yr,mmm,args=list(0));
   end
