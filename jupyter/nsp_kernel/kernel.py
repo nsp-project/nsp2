@@ -305,6 +305,8 @@ class NspKernel(Kernel):
         """export the open figures in png and send the new or modified ones."""
         d = os.path.join(self.tmp, 'figs')
         shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+        # a "clear" in a cell removes the export functions: define them again
+        self._run_line('exec("%s");' % os.path.join(self.tmp, 'export.sce'))
         self._run_line('nspk_export_figs("%s");' % d)
         seen = {}
         for fn in sorted(glob.glob(os.path.join(d, 'fig*.png'))):
