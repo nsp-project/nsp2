@@ -630,6 +630,13 @@ static int int_hash_get_attribute(Stack stack, int rhs, int opt, int lhs)
   if (nsp_hash_find(H,key,&O) == OK )
     {
       /* H('key') **/
+      if ( Ocheckname(H,NVOID) )
+	{
+	  /* H is a temporary, as in f().key : it is destroyed by MoveObj and
+	   * O with it, thus we have to return a copy of O.
+	   */
+	  if ((O = nsp_object_copy(O)) == NULLOBJ) return RET_BUG;
+	}
       MoveObj(stack,1,O);
       return 1;      
     }
